@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-09-17 14:52:11 by epacdiag1-->
 <display version="2.0.0">
   <name>Energy Meter: $(EM) - Settings</name>
   <width>600</width>
@@ -478,6 +477,7 @@
         <pv_name>$(EM):AcquisitionState</pv_name>
       </rule>
     </rules>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <confirm_message></confirm_message>
   </widget>
   <widget type="combo" version="2.0.0">
@@ -504,6 +504,7 @@
         <pv_name>$(EM):AcquisitionState</pv_name>
       </rule>
     </rules>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <confirm_message></confirm_message>
   </widget>
   <widget type="combo" version="2.0.0">
@@ -530,6 +531,7 @@
         <pv_name>$(EM):AcquisitionState</pv_name>
       </rule>
     </rules>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <confirm_message></confirm_message>
   </widget>
   <widget type="combo" version="2.0.0">
@@ -556,6 +558,7 @@
         <pv_name>$(EM):AcquisitionState</pv_name>
       </rule>
     </rules>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <confirm_message></confirm_message>
   </widget>
   <widget type="label" version="2.0.0">
@@ -631,7 +634,7 @@
   </widget>
   <widget type="label" version="2.0.0">
     <name>EDM Label_19</name>
-    <text>Calibrated Value</text>
+    <text>Raw Value</text>
     <y>60</y>
     <width>116</width>
     <height>16</height>
@@ -650,7 +653,7 @@
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>txtValue</name>
-    <pv_name>$(EM):CalibratedValue</pv_name>
+    <pv_name>$(EM):Value</pv_name>
     <y>80</y>
     <width>181</width>
     <height>33</height>
@@ -1080,5 +1083,40 @@ else
     <border_alarm_sensitive>false</border_alarm_sensitive>
     <show_confirm_dialog>true</show_confirm_dialog>
     <confirm_message>Are you sure you want to reset?</confirm_message>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>lblMetering</name>
+    <text>Metering</text>
+    <x>323</x>
+    <y>289</y>
+    <width>95</width>
+    <height>16</height>
+    <vertical_alignment>1</vertical_alignment>
+    <wrap_words>false</wrap_words>
+    <actions>
+    </actions>
+  </widget>
+  <widget type="slide_button" version="2.0.0">
+    <name>sldMeteringMode</name>
+    <pv_name>$(EM):MeteringMode</pv_name>
+    <label>Reactive/CS_SCAN</label>
+    <x>431</x>
+    <y>284</y>
+    <width>165</width>
+    <height>25</height>
+    <rules>
+      <rule name="EnableWhenStopped" prop_id="enabled" out_exp="true">
+        <exp bool_exp="pv0 != 1">
+          <expression>false</expression>
+        </exp>
+        <exp bool_exp="pv0 == 1">
+          <expression>true</expression>
+        </exp>
+        <pv_name>$(EM):AcquisitionState</pv_name>
+      </rule>
+    </rules>
+    <tooltip>Off = Reactive (S-LINK streams, *VNP/*CA)
+On = Proactive (EPICS polls *CV every ScanRate s, *VNM)
+Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads the same.</tooltip>
   </widget>
 </display>

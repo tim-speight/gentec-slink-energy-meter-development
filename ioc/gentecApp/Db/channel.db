@@ -343,6 +343,41 @@ record(calcout, "$(device):$(head):RefreshOnIdle")
     field(OUT,  "$(device):$(head):RefreshRBV.PROC PP")
 }
 
+################################################################################
+# Return to the commissioned state after a device reset ($(device):reset,
+# *RST). Commissioned values come from head.template (head.substitutions
+# MEASUREMENT -> energy mode, TRIGLEV -> trigger level).
+#   *CS -> *EM (commissioned) -> *TL (commissioned)
+# Acquisition is left Stopped: the operator presses Start once the RBVs
+# confirm the commissioned state.
+# *EM needs acquisition stopped (manual p.33), so StopAcquisition runs first;
+# DLY2 lets *CS complete and DisReadingValue drop before the SetEnergyMode
+# SDIS gate is evaluated.
+# RESET_SETTLE (s) is the wait for the S-Link to accept commands after *RST.
+#
+record(calcout, "$(device):$(head):ReapplyOnReset")
+{
+    field(DESC, "Re-apply settings after *RST")
+    field(INPA, "$(device):ResetCount CP")
+    field(CALC, "A")
+    field(OOPT, "Every Time")
+    field(ODLY, "$(RESET_SETTLE=2)")
+    field(OUT,  "$(device):$(head):ReapplyAfterReset.PROC PP")
+}
+
+record(seq, "$(device):$(head):ReapplyAfterReset")
+{
+    field(DESC, "Commissioned state, left stopped")
+    field(SELM, "All")
+    field(DO1,  "1")
+    field(LNK1, "$(device):$(head):StopAcquisition.PROC PP")
+    field(DLY2, "0.5")
+    field(DOL2, "$(device):$(head):CommissionedEnergyMode NPP")
+    field(LNK2, "$(device):$(head):SetEnergyMode PP")
+    field(DOL3, "$(device):$(head):CommissionedTrigLev NPP")
+    field(LNK3, "$(device):$(head):SetTrigLev PP")
+}
+
 record(fanout, "$(device):$(head):RefreshRBV")
 {
     field(DESC, "Re-read device readbacks")

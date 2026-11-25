@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-07-10 10:57:33 by ktn98257-->
 <display version="2.0.0">
-  <name>Display</name>
+  <name>GentecRMS</name>
   <width>550</width>
   <height>500</height>
   <actions>
@@ -760,24 +759,24 @@ $(pv_value)</tooltip>
       <name>Action Button</name>
       <actions execute_as_one="true">
         <action type="write_pv">
+          <description>Disable</description>
           <pv_name>$(EM):measurement.DISA</pv_name>
           <value>0</value>
-          <description>Disable</description>
         </action>
         <action type="write_pv">
+          <description>editable</description>
           <pv_name>$(EM):editable.VAL</pv_name>
           <value>1</value>
-          <description>editable</description>
         </action>
         <action type="write_pv">
+          <description>startable</description>
           <pv_name>$(EM):startable</pv_name>
           <value>1</value>
-          <description>startable</description>
         </action>
         <action type="write_pv">
+          <description>pausable</description>
           <pv_name>$(EM):pauseable</pv_name>
           <value>0</value>
-          <description>pausable</description>
         </action>
       </actions>
       <pv_name>$(EM):measurement</pv_name>
@@ -806,19 +805,19 @@ $(pv_value)</tooltip>
       <name>Action Button_1</name>
       <actions execute_as_one="true">
         <action type="write_pv">
+          <description>measurementDisable</description>
           <pv_name>$(EM):measurement.DISA</pv_name>
           <value>1</value>
-          <description>measurementDisable</description>
         </action>
         <action type="write_pv">
+          <description>startable</description>
           <pv_name>$(EM):startable</pv_name>
           <value>0</value>
-          <description>startable</description>
         </action>
         <action type="write_pv">
+          <description>pauseable</description>
           <pv_name>$(EM):pauseable</pv_name>
           <value>1</value>
-          <description>pauseable</description>
         </action>
       </actions>
       <pv_name>$(EM):measurement</pv_name>
@@ -846,29 +845,29 @@ $(pv_value)</tooltip>
       <name>Action Button_2</name>
       <actions execute_as_one="true">
         <action type="write_pv">
+          <description>disableMeasure</description>
           <pv_name>$(EM):measurement.DISA</pv_name>
           <value>1</value>
-          <description>disableMeasure</description>
         </action>
         <action type="write_pv">
+          <description>resetStats</description>
           <pv_name>$(EM):reset.PROC</pv_name>
           <value>1</value>
-          <description>resetStats</description>
         </action>
         <action type="write_pv">
+          <description>editable</description>
           <pv_name>$(EM):editable</pv_name>
           <value>0</value>
-          <description>editable</description>
         </action>
         <action type="write_pv">
+          <description>startable</description>
           <pv_name>$(EM):startable</pv_name>
           <value>0</value>
-          <description>startable</description>
         </action>
         <action type="write_pv">
+          <description>pausable</description>
           <pv_name>$(EM):pauseable</pv_name>
           <value>1</value>
-          <description>pausable</description>
         </action>
       </actions>
       <pv_name>$(EM):reset</pv_name>

@@ -14,29 +14,27 @@ gentec_registerRecordDeviceDriver pdbbase
 epicsEnvSet("STREAM_PROTOCOL_PATH", "$(TOP)/protocols")
 epicsEnvSet("PORT","EM")
 epicsEnvSet("DEVICE_NAME","GENTEC-EM")
-epicsEnvSet("DEVICE_SERIAL","")
-epicsEnvSet("DEVICE_IP","")
+epicsEnvSet("DEVICE_IP","192.168.202.100")
 epicsEnvSet("DEVICE_PORT","10001")
 epicsEnvSet("STS", "-STS")
 epicsEnvSet("TFL", "-TFL")
 
-epicsEnvSet("NUM_CHANNEL", "2")
+epicsEnvSet("NUM_CHANNEL", "1")
 epicsEnvSet("HEAD1", "Head1")   # use Head1 to load and NOHead1 to not load
-epicsEnvSet("HEAD2", "Head2")   # use Head2 to load and NOHead2 to not load
+epicsEnvSet("HEAD2", "NOHead2")   # use Head2 to load and NOHead2 to not load
 epicsEnvSet("HEAD1_NAME", "Head1")
-epicsEnvSet("HEAD2_NAME", "Head2")
+epicsEnvSet("HEAD2_NAME", "DeadLink")
 
-# Data path: :Value is I/O Intr, one sample per laser pulse from the *CA stream.
+# Data path ~ Value is I/O Intr, one sample per laser pulse from the *CA stream.
 # Telemetry rate (EPICS scan menu string); suppressed while any channel streams.
 epicsEnvSet("STATUS_SCAN", "5 second")    # :Status background poll; RBVs also refresh on set/stream stop/reconnect
 # Over-metering alarm thresholds on :RangeFraction (reading / range full scale)
-epicsEnvSet("RANGE_HIGH", "0.9")          # MINOR
-epicsEnvSet("RANGE_HIHI", "1.0")          # MAJOR
+epicsEnvSet("RANGE_HIGH", "0.8")          # MINOR
+epicsEnvSet("RANGE_HIHI", "0.96")          # MAJOR
 
 stringiftest("_USB_NEEDED", "$(DEVICE_SERIAL=)", 2)
 stringiftest("_TCP_NEEDED", "$(DEVICE_IP=)", 2)
-$(IF_USB_NEEDED) drvAsynSerialPortConfigure("$(PORT)", "$(DEVICE_SERIAL)", 0, 0, 0)
-$(IF_TCP_NEEDED) drvAsynIPPortConfigure("$(PORT)", "$(DEVICE_IP):$(DEVICE_PORT)")
+drvAsynIPPortConfigure("$(PORT)", "$(DEVICE_IP):$(DEVICE_PORT)")
 
 # Expose asyn record for connection information
 dbLoadRecords("db/asynRecord.db","P=$(DEVICE_NAME):,R=asyn,PORT=$(PORT),ADDR=0,OMAX=256,IMAX=256")
@@ -85,8 +83,8 @@ iocInit
 
 # Stop acquisition at the hardware (*CS) to avoid undefined state on IOC reboot
 #epicsThreadSleep(1)
-dbpf $(DEVICE_NAME):$(HEAD1):StopAcquisition.PROC 1
-dbpf $(DEVICE_NAME):$(HEAD2):StopAcquisition.PROC 1
+$(IF_HEAD1_NEEDED) dbpf $(DEVICE_NAME):$(HEAD1):StopAcquisition.PROC 1
+$(IF_HEAD2_NEEDED) dbpf $(DEVICE_NAME):$(HEAD2):StopAcquisition.PROC 1
 #epicsThreadSleep(1)
 
 # autosave monitor set, 5 sec period

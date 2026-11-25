@@ -2,6 +2,11 @@
 #include <string.h>
 #include <math.h>
 #include <epicsTypes.h>
+#include <dbAccess.h>
+#include <dbEvent.h>
+#include <link.h>
+#include <recGbl.h>
+#include <aiRecord.h>
 #include <aSubRecord.h>
 #include <registryFunction.h>
 #include <epicsExport.h>
@@ -20,7 +25,31 @@ typedef struct {
  * :reset -> clears the published outputs and raises a reset request on
  * :statistics.C (OUTG). The accumulator itself is cleared by getAverage
  * on its next sample, so only the owning record touches its state.
+ *
+ * OUTI -> :measurement.VAL is zeroed here and its monitor posted directly:
+ * the RMS screen sets :measurement.DISA before :reset, so the record cannot
+ * process, and processing would re-read INP and feed :statistics anyway.
+ * The OUTI link also places :measurement in this record's lockset.
+ * MLST/ALST are cleared so the next real sample always posts.
  */
+static void zeroMeasurement(aSubRecord *precord)
+{
+    DBADDR addr;
+    aiRecord *pai;
+
+    if (precord->outi.type != DB_LINK ||
+        dbNameToAddr(precord->outi.value.pv_link.pvname, &addr) != 0)
+        return;
+    if (strcmp(addr.precord->rdes->name, "ai") == 0) {
+        pai = (aiRecord *) addr.precord;
+        pai->val = 0;
+        pai->mlst = 0;
+        pai->alst = 0;
+        recGblGetTimeStamp(pai);
+        db_post_events(pai, &pai->val, DBE_VALUE | DBE_LOG);
+    }
+}
+
 static long resetStats(aSubRecord *precord)
 {
     *(double *) precord->vala = 0;      /* average */
@@ -31,6 +60,8 @@ static long resetStats(aSubRecord *precord)
     *(double *) precord->valf = 0;      /* rms */
     *(epicsInt32 *) precord->valg = 1;  /* reset request -> :statistics.C */
     *(epicsInt32 *) precord->valh = 0;  /* elapsedTime */
+    *(double *) precord->vali = 0;      /* measurement */
+    zeroMeasurement(precord);
     return 0;
 }
 

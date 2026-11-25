@@ -41,13 +41,22 @@ start_acq   { wait 100;
               out "*CA\$1";
             }
 
+# Proactive metering start: as start_acq but polling mode on (*VNM, global),
+# so the S-LINK answers *CV$1 only. Same sequence production v0.11.0 sends
+# on Start (seen on the wire). Replies parsed by :Value via get_value_con.
+start_acq_polled { wait 100;
+              out "*SS\$1001";
+              out "*VNM";
+              out "*CA\$1";
+            }
+
 # *VNP/*VNM are global (no channel digit, manual p.34). Sending *VNP here
 # would stop *CV polling on the other head, so stop is per channel only.
 stop_acq    { wait 100;
               out "*CS\$1";
 }
-# Polled single value (*VNM mode only). Not used by the IOC in streaming
-# mode; kept for diagnostics.
+# Polled single value (*VNM mode only). Used by :PollValue in Proactive
+# metering; :Value (I/O Intr) also parses the reply.
 get_value   { replytimeout = 250; readtimeout = 100;
               out "*CV\$1";       in "\$1:%g";  }
 
@@ -58,6 +67,9 @@ send_trigger  { out "*CV\$1"; }
 # are ignored. Short pollperiod keeps the port responsive to control writes.
 get_value_con { pollperiod = 100; readtimeout = 100;
                 in "\$1:%g";  }
+
+enable_ack  { out "*NMV"; }
+disable_ack { out "*NMQ"; }
 
 get_range   { out "*RG\$1";       in ":00000%4x";
                                   in ":00001%(\$2:\$3:MaxRange.VAL)4x";

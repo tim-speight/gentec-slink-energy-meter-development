@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-07-10 12:00:31 by ktn98257-->
 <display version="2.0.0">
   <macros>
     <DEVICE>$(DEVICE)</DEVICE>
@@ -48,7 +47,7 @@
     </x_axis>
     <y_axes>
       <y_axis>
-        <title>Energy [J]</title>
+        <title>Energy</title>
         <autoscale>false</autoscale>
         <log_scale>false</log_scale>
         <minimum>0.0</minimum>
@@ -73,7 +72,7 @@
     <traces>
       <trace>
         <name>Energy Readout</name>
-        <x_pv></x_pv>
+        <x_pv>$(EM):CalibratedValue.TIME</x_pv>
         <y_pv>$(EM):CalibratedValue</y_pv>
         <err_pv></err_pv>
         <axis>0</axis>
@@ -299,9 +298,9 @@ else
     <name>Action Button_3</name>
     <actions>
       <action type="write_pv">
+        <description>StopACQ</description>
         <pv_name>$(EM):StopAcquisition.PROC</pv_name>
         <value>1</value>
-        <description>StopACQ</description>
       </action>
     </actions>
     <text>▪</text>
@@ -341,9 +340,9 @@ else
     <name>Action Button_4</name>
     <actions>
       <action type="write_pv">
+        <description>StartACQ</description>
         <pv_name>$(EM):StartAcquisition.PROC</pv_name>
         <value>1</value>
-        <description>StartACQ</description>
       </action>
     </actions>
     <text>▶</text>
@@ -370,5 +369,12 @@ else
     </rules>
     <tooltip>$(actions)</tooltip>
     <confirm_message></confirm_message>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>Text Update</name>
+    <pv_name>$(EM):CalibratedValue.TIME</pv_name>
+    <x>60</x>
+    <y>354</y>
+    <width>444</width>
   </widget>
 </display>

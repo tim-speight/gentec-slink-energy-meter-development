@@ -39,6 +39,54 @@ record(stringin, "$(device):$(head):BaseUnit") {
   field(PINI, "YES")
   field(FLNK, "$(device):$(head):PushBaseUnit")
 }
+# Commissioned measurement intent (head.substitutions MEASUREMENT):
+#   Energy - *EM 1 (pyro head, or power head commissioned for single-shot energy)
+#   Power  - *EM 0 (power head)
+# Declared separately from EGU so the label and the *EM intent cannot drift.
+# Re-applied after a device reset (*RST), see channel.db ReapplyAfterReset.
+# Not :Measurement: rms.db already exports :measurement (case-only clash).
+record(stringin, "$(device):$(head):CommissionedMeasurement") {
+  field(DESC, "Commissioned Energy/Power")
+  field(VAL,  "$(MEASUREMENT=Energy)")
+  field(PINI, "YES")
+  field(FLNK, "$(device):$(head):CommissionedEnergyMode")
+}
+record(scalcout, "$(device):$(head):CommissionedEnergyMode") {
+  field(DESC, "0 Power, 1 Energy")
+  field(INAA, "$(device):$(head):CommissionedMeasurement")
+  field(CALC, "AA=='Energy'")
+}
+record(ao, "$(device):$(head):CommissionedTrigLev") {
+  field(DESC, "Commissioned trigger level")
+  field(VAL,  "$(TRIGLEV=2.0)")
+  field(EGU,  "%")
+  field(PREC, "1")
+  field(DRVL, "0.0")
+  field(DRVH, "99.9")
+  field(PINI, "YES")
+}
+# Commissioned metering mode (head.substitutions METERING):
+#   Reactive  - S-LINK streams (*VNP, *CA); :Value reacts to each pulse.
+#   Proactive - EPICS interrogates (*VNM, *CV) every SCAN_RATE seconds.
+# *VNP/*VNM are global on the S-LINK: both heads must use the same mode.
+record(stringin, "$(device):$(head):Metering") {
+  field(DESC, "Commissioned metering mode")
+  field(VAL,  "$(METERING=Reactive)")
+  field(PINI, "YES")
+  field(FLNK, "$(device):$(head):MeteringMode")
+}
+record(scalcout, "$(device):$(head):MeteringMode") {
+  field(DESC, "0 Reactive, 1 Proactive")
+  field(INAA, "$(device):$(head):Metering")
+  field(CALC, "AA=='Proactive'")
+}
+# Proactive poll period in seconds: 0 (don't scan), 1 or 10.
+record(longin, "$(device):$(head):ScanRate") {
+  field(DESC, "Proactive poll period")
+  field(VAL,  "$(SCAN_RATE=1)")
+  field(EGU,  "s")
+  field(PINI, "YES")
+}
 record(sseq, "$(device):$(head):PushBaseUnit") {
   field(DESC, "Push base unit to EGU fields")
   field(SELM, "All")

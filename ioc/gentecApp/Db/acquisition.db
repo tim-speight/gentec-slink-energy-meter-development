@@ -28,14 +28,82 @@ record(bo, "$(device):$(head):StartAcquisition")
 record(longout, "$(device):$(head):SetAcqStateToStart") {
     field(VAL, "2")
     field(OUT, "$(device):$(head):AcquisitionState PP")
-    field(FLNK, "$(device):$(head):SendStartAcq")
+    field(FLNK, "$(device):$(head):SendStart")
 }
 
+# Commissioned metering (head.substitutions METERING, head.template
+# MeteringMode): exactly one of the two start records is enabled.
+record(fanout, "$(device):$(head):SendStart")
+{
+    field(DESC, "Start for metering mode")
+    field(SELM, "All")
+    field(LNK1, "$(device):$(head):SendStartAcq")
+    field(LNK2, "$(device):$(head):SendStartAcqPolled")
+}
+
+# Reactive: S-LINK pushes one line per pulse (*VNP)
 record(bo, "$(device):$(head):SendStartAcq")
 {
     field(DESC, "Send *SS/*VNP/*CA")
     field(DTYP, "stream")
     field(OUT,  "@gentecSLink.proto start_acq($(channel)) $(port)")
+    field(SDIS, "$(device):$(head):MeteringMode")
+    field(DISV, "1")
+}
+
+# Proactive: S-LINK answers *CV only (*VNM); :PollValue interrogates
+record(bo, "$(device):$(head):SendStartAcqPolled")
+{
+    field(DESC, "Send *SS/*VNM/*CA")
+    field(DTYP, "stream")
+    field(OUT,  "@gentecSLink.proto start_acq_polled($(channel)) $(port)")
+    field(SDIS, "$(device):$(head):MeteringMode")
+    field(DISV, "0")
+}
+
+################################################################################
+# Proactive metering: EPICS interrogates (*CV) every SCAN_RATE seconds while
+# this head is Started. :Value (I/O Intr) parses the reply, so everything
+# downstream of :Value is identical in both modes.
+#
+record(ai, "$(device):$(head):PollValue")
+{
+    field(DESC, "Proactive *CV poll")
+    field(DTYP, "stream")
+    field(INP,  "@gentecSLink.proto get_value($(channel)) $(port)")
+    # Set at init from head.substitutions SCAN_RATE (PollScanSet)
+    field(SCAN, "Passive")
+    field(SDIS, "$(device):$(head):PollEnable")
+    field(DISV, "0")
+    field(EGU,  "$(egu=J)")
+    field(PREC, "4")
+}
+
+record(calc, "$(device):$(head):PollEnable")
+{
+    field(DESC, "Started and Proactive")
+    field(INPA, "$(device):$(head):DisReadingValue CP")
+    field(INPB, "$(device):$(head):MeteringMode CP")
+    field(CALC, "A&&B")
+}
+
+# SCAN_RATE (s) -> scan menu string: 1 -> 1 second, 10 -> 10 second,
+# anything else (0 = don't scan) -> Passive.
+record(scalcout, "$(device):$(head):PollScan")
+{
+    field(DESC, "SCAN_RATE to scan menu")
+    field(INPA, "$(device):$(head):ScanRate CP")
+    field(CALC, "A=1?'1 second':A=10?'10 second':'Passive'")
+    field(PINI, "YES")
+    field(FLNK, "$(device):$(head):PollScanSet")
+}
+
+record(stringout, "$(device):$(head):PollScanSet")
+{
+    field(DESC, "Push scan to PollValue")
+    field(OMSL, "closed_loop")
+    field(DOL,  "$(device):$(head):PollScan.SVAL")
+    field(OUT,  "$(device):$(head):PollValue.SCAN")
 }
 
 ################################################################################
@@ -54,14 +122,24 @@ record(ai, "$(device):$(head):Value")
     field(FLNK,"$(device):$(head):RangeFraction")
 }
 
-# 1 while this head is Started. Gates the *CS-only setters on this head and
-# publishes this channel's state to the device-level $(device):Streaming gate.
+# 1 while this head is Started. Gates the *CS-only setters on this head.
 record(calcout, "$(device):$(head):DisReadingValue"){
     field(INPA, "$(device):$(head):AcquisitionState")
     field(CALC, "A  == 2 ? 1 : 0")
+    field(PINI, "YES")
+    field(FLNK, "$(device):$(head):StreamGate")
+}
+
+# Publishes this channel to the device-level $(device):Streaming gate only
+# when the S-LINK pushes unsolicited lines (Started and Reactive). In
+# Proactive metering replies are solicited, so status polls stay enabled.
+record(calcout, "$(device):$(head):StreamGate"){
+    field(DESC, "Started and Reactive")
+    field(INPA, "$(device):$(head):DisReadingValue")
+    field(INPB, "$(device):$(head):MeteringMode CP")
+    field(CALC, "A&&!B")
     field(OOPT, "Every Time")
     field(OUT,  "$(device):StreamCh$(channel) PP")
-    field(PINI, "YES")
 }
 
 ################################################################################

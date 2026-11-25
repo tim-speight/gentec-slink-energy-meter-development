@@ -13,6 +13,15 @@ record(stringin, "$(device):reset")
   field(DTYP, "stream")
   field(INP, "@gentecSLink.proto reset $(port)")
   field(SCAN, "Passive")
+  field(FLNK, "$(device):ResetCount")
+}
+
+# Increments after each *RST is sent. Each loaded head watches it (CP) to
+# re-apply settings the reset returns to default (channel.db ReapplyOnReset).
+record(calc, "$(device):ResetCount") {
+  field(DESC, "Device resets sent")
+  field(INPA, "$(device):ResetCount NPP")
+  field(CALC, "A+1")
 }
 
 # Streaming gate. Both heads share one asyn port; while any channel is in

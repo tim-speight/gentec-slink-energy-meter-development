@@ -81,6 +81,10 @@ record(aSub, "$(device):$(head):reset") {
     field(FTVG, "LONG")
     field(OUTH, "$(device):$(head):elapsedTime")
     field(FTVH, "LONG")
+    # Current value cleared to 0 (monitor posted by resetStats, works
+    # while :measurement.DISA=1 as set by the RMS screen Reset button)
+    field(OUTI, "$(device):$(head):measurement.VAL NPP")
+    field(FTVI, "DOUBLE")
     field(FLNK, "$(device):$(head):average")
 }
 
