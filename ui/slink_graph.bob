@@ -88,6 +88,21 @@
         <visible>true</visible>
       </trace>
     </traces>
+    <rules>
+      <!-- Y range = commissioned GS_LOW/GS_HIGH rescaled by the IOC to the live Scale unit -->
+      <rule name="YAxisMin" prop_id="y_axes[0].minimum" out_exp="true">
+        <exp bool_exp="true">
+          <expression>pv0</expression>
+        </exp>
+        <pv_name>$(EM):CalibratedValue.LOPR</pv_name>
+      </rule>
+      <rule name="YAxisMax" prop_id="y_axes[0].maximum" out_exp="true">
+        <exp bool_exp="true">
+          <expression>pv0</expression>
+        </exp>
+        <pv_name>$(EM):CalibratedValue.HOPR</pv_name>
+      </rule>
+    </rules>
   </widget>
   <widget type="textentry" version="3.0.0">
     <name>txtWavelengthVal</name>
@@ -186,7 +201,8 @@ if (scale <= 6) {
 	scaleFactor = 0.001
 }
 
-var result = value * scaleFactor;
+// IOC delivers values in the live Scale unit (UnitConvert); scaleFactor unused
+var result = value;
 
 widget.setPropertyValue("text", result.toFixed(3));]]></text>
         <pv_name>$(EM):CalibratedValue</pv_name>

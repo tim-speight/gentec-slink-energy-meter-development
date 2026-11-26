@@ -142,7 +142,8 @@ if (scale <= 6) {
 	scaleFactor = 0.001
 }
 
-var result = value * scaleFactor;
+// IOC delivers values in the live Scale unit (UnitConvert); scaleFactor unused
+var result = value;
 
 widget.setPropertyValue("text", result.toFixed(3));]]></text>
           <pv_name>$(EM):average</pv_name>
@@ -197,7 +198,8 @@ if (scale <= 6) {
 	scaleFactor = 0.001
 }
 
-var result = value * scaleFactor;
+// IOC delivers values in the live Scale unit (UnitConvert); scaleFactor unused
+var result = value;
 
 widget.setPropertyValue("text", result.toFixed(3));]]></text>
           <pv_name>$(EM):max</pv_name>
@@ -252,7 +254,8 @@ if (scale <= 6) {
 	scaleFactor = 0.001
 }
 
-var result = value * scaleFactor;
+// IOC delivers values in the live Scale unit (UnitConvert); scaleFactor unused
+var result = value;
 
 widget.setPropertyValue("text", result.toFixed(3));]]></text>
           <pv_name>$(EM):min</pv_name>
@@ -395,7 +398,8 @@ if (scale <= 6) {
 	scaleFactor = 0.001
 }
 
-var result = value * scaleFactor;
+// IOC delivers values in the live Scale unit (UnitConvert); scaleFactor unused
+var result = value;
 
 widget.setPropertyValue("text", result.toFixed(3));]]></text>
           <pv_name>$(EM):measurement</pv_name>
@@ -677,7 +681,8 @@ if (scale <= 6) {
 	scaleFactor = 0.001
 }
 
-var result = value * scaleFactor;
+// IOC delivers values in the live Scale unit (UnitConvert); scaleFactor unused
+var result = value;
 
 widget.setPropertyValue("text", result.toFixed(3));]]></text>
           <pv_name>$(EM):std</pv_name>

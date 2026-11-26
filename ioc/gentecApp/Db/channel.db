@@ -5,7 +5,8 @@
 # head  - head name
 # port    - asyn port
 # channel - channel (1/2)
-# (base unit J/W comes from $(device):$(head):BaseUnit, see head.template)
+# (base unit J/W comes from $(device):$(head):BaseUnit, derived from
+#  CommissionedEGU by UnitConvert, see head.template)
 
 ################################################################################
 # Channel Status - reads:
@@ -53,6 +54,8 @@ record(longin, "$(device):$(head):Wavelength"){
 
 record(longin, "$(device):$(head):Scale") {
     field(DESC, "Raw scale index from device")
+    # -1 = no *ST readback yet; UnitConvert then uses the commissioned EGU
+    field(VAL,  "-1")
     field(FLNK, "$(device):$(head):ScaleConvert")
 }
 
@@ -76,15 +79,9 @@ record(stringin, "$(device):$(head):ScaleString") {
 
 }
 
-record(scalcout, "$(device):$(head):EguSetter"){
-    field(DESC, "Unit for scale value")
-    # SI prefix from the selected range, base unit (J/W) as commissioned
-    # in head.substitutions (EGU column) via BaseUnit.
-    field(INPA, "$(device):$(head):Scale CP")
-    field(INAA, "$(device):$(head):BaseUnit CP")
-    field(CALC, "(A<6?'p':A<12?'n':A<18?'μ':A<24?'m':A<30?'':A<36?'k':'M')+AA")
-    field(OUT, "$(device):$(head):ScaledValue.EGU PP")
-}
+# Live-range EGU for Value/CalibratedValue/ScaledValue is set by
+# head.template UnitConvert/PushUnits (replaces EguSetter, which appended
+# the prefix to the commissioned EGU and produced e.g. "μmJ").
 
 ################################################################################
 # Channel trigger level 

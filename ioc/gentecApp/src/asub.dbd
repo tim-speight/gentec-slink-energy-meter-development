@@ -3,5 +3,6 @@ function(getAverage)
 function(resetStats)
 function(energyStrToInt)
 function(energyIntToStr)
+function(scaleUnits)
 
 

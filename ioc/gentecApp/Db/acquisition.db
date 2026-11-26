@@ -143,15 +143,16 @@ record(calcout, "$(device):$(head):StreamGate"){
 }
 
 ################################################################################
-# Over-metering / saturation: raw reading as a fraction of the selected range
-# full scale. Full scale derived from the Scale index ladder used by
-# scale_mapper.c (index 0 = 1pJ; 1,3,10,30,100,300 per decade triple).
+# Over-metering / saturation: reading as a fraction of the selected range
+# full scale. :Value is already in the live range unit (head.template
+# UnitConvert sets Value.ASLO from :Scale), so full scale is the mantissa of
+# the Scale index ladder used by scale_mapper.c (1,3,10,30,100,300).
 #
 record(calc, "$(device):$(head):RangeFraction") {
     field(DESC, "Reading / range full scale")
     field(INPA, "$(device):$(head):Value MS")
     field(INPB, "$(device):$(head):Scale")
-    field(CALC, "A/((B%6=0?1:B%6=1?3:B%6=2?10:B%6=3?30:B%6=4?100:300)*10^(3*FLOOR(B/6)-12))")
+    field(CALC, "A/(B%6=0?1:B%6=1?3:B%6=2?10:B%6=3?30:B%6=4?100:300)")
     field(PREC, "3")
     field(LOPR, "0")
     field(HOPR, "1.2")
@@ -188,16 +189,12 @@ record(calc, "$(device):$(head):CalibratedValue") {
 record(calc, "$(device):$(head):ScaledValue") {
     # Processed only via FLNK from CalibratedValue: one sample in, one
     # sample to :measurement/:statistics.
-    field(INPA,"$(device):$(head):Scale")
+    # CalibratedValue is already in the live range unit (UnitConvert), so
+    # this is a pass-through kept for existing clients. EGU/limits are
+    # pushed by head.template PushUnits.
     field(INPB, "$(device):$(head):CalibratedValue MS")
-    field(INPC,"1000000000000")
-    field(INPD,"1000000000")
-    field(INPE,"1000000")
-    field(INPF,"1000")
-    field(INPG,"1")
-    field(INPH,"0.001")
-    field(INPI,"0.000001")
-    field(CALC, "A<6?(B*C):A<12?(B*D):A<18?(B*E):A<24?(B*F):A<30?(B*G):A<36?(B*H):(B*I)")
+    field(CALC, "B")
+    field(PREC, "4")
     field(FLNK, "$(device):$(head):measurement")
 }
 

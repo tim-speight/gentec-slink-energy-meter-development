@@ -43,7 +43,15 @@ Acquisition does not restart on its own. Check `EnergyMode_RBV` / `TrigLev_RBV`,
 
 Heads not loaded (`HEADn=NOHeadn`) are not touched. Scale and wavelength are not re-applied.
 
-Commissioned per head in `ioc/iocBoot/iocgentec/head.substitutions`: base unit (`EGU`), Energy/Power intent (`MEASUREMENT`, readable as `$(device):$(head):CommissionedMeasurement`), trigger level (`TRIGLEV`), metering mode (`METERING`), graphing range (`GS_LOW`/`GS_HIGH`).
+Commissioned per head in `ioc/iocBoot/iocgentec/head.substitutions`: scale unit (`EGU`, e.g. `mJ`), Energy/Power intent (`MEASUREMENT`, readable as `$(device):$(head):CommissionedMeasurement`), trigger level (`TRIGLEV`), metering mode (`METERING`), graphing range in that unit (`GS_LOW`/`GS_HIGH`).
+
+### Units follow the hardware scale
+The S-LINK reports readings in base SI (J/W). The hardware scale (`:Scale`, read back from `*ST`) is the source of truth. On every scale readback, `:UnitConvert` (aSub `scaleUnits`, `scale_mapper.c`) does the following:
+
+- Sets `:Value.ASLO` (StreamDevice applies it to the `%g` reading) and the EGU of `:Value`, `:CalibratedValue`, `:ScaledValue` and `:PollValue` to the live range unit. For example, the 1 mJ range gives `mJ` and the 1 J range gives `J`.
+- Rescales `GS_LOW`/`GS_HIGH` from the commissioned EGU into `:CalibratedValue`/`:ScaledValue` `LOPR`/`HOPR`.
+
+`:RangeFraction`, `:CalibratedValue`, `:ScaledValue` (now a pass-through), `:measurement` and the RMS statistics are all in the live unit. `MultiplierFactor` is unitless. `OffsetFactor` is in the live unit. Archived values change unit when the scale changes; the EGU tells you which unit applies. Before the first scale readback the commissioned unit is used. Reset the RMS statistics after a scale change, otherwise they mix units.
 
 ### Acquisition model
 `StartAcquisition` / `StopAcquisition` drive the hardware (`*SS…1`, `*VNP`, `*CA` / `*CS`). In streaming mode the S-LINK pushes one ASCII line per laser pulse; `:Value` is `I/O Intr` and processes once per pulse. While any channel streams (`$(device):Streaming` = 1), solicited reads on the shared port (status, name, serial, range) are suppressed, and the setters that need `*CS` first (scale, scale up/down, external trigger, energy mode) are disabled on the streaming head.

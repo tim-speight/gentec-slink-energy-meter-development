@@ -58,7 +58,7 @@
     <name>Text Update_1</name>
     <pv_name>$(EM):Name</pv_name>
     <x>431</x>
-    <y>201</y>
+    <y>214</y>
     <width>165</width>
     <foreground_color>
       <color red="0" green="0" blue="255">
@@ -74,6 +74,7 @@
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -83,7 +84,7 @@
     <name>EDM Label_2</name>
     <text>Detector Name</text>
     <x>323</x>
-    <y>202</y>
+    <y>215</y>
     <width>95</width>
     <height>16</height>
     <background_color>
@@ -103,7 +104,7 @@
     <name>EDM Label_3</name>
     <text>Serial Number</text>
     <x>323</x>
-    <y>230</y>
+    <y>243</y>
     <width>95</width>
     <height>16</height>
     <background_color>
@@ -123,7 +124,7 @@
     <name>Text Update_2</name>
     <pv_name>$(EM):Serial</pv_name>
     <x>431</x>
-    <y>228</y>
+    <y>241</y>
     <width>165</width>
     <foreground_color>
       <color red="0" green="0" blue="255">
@@ -139,6 +140,7 @@
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -148,7 +150,7 @@
     <name>EDM Label_4</name>
     <text>Software Version</text>
     <x>323</x>
-    <y>256</y>
+    <y>269</y>
     <width>109</width>
     <height>16</height>
     <background_color>
@@ -168,7 +170,7 @@
     <name>Text Update_3</name>
     <pv_name>$(DEVICE):FW_Version</pv_name>
     <x>431</x>
-    <y>254</y>
+    <y>267</y>
     <width>165</width>
     <foreground_color>
       <color red="0" green="0" blue="255">
@@ -184,6 +186,7 @@
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -375,7 +378,7 @@
   </widget>
   <widget type="label" version="2.0.0">
     <name>EDM Label_10</name>
-    <text>External Trigger</text>
+    <text>Ext Trigger</text>
     <x>323</x>
     <y>134</y>
     <width>95</width>
@@ -412,6 +415,17 @@
     </foreground_color>
     <actions>
     </actions>
+    <rules>
+      <rule name="Enabler" prop_id="line_color" out_exp="false">
+        <exp bool_exp="pv0 == 1">
+          <value>
+            <color name="MAJOR" red="255" green="0" blue="0">
+            </color>
+          </value>
+        </exp>
+        <pv_name>$(EM):MeteringMode</pv_name>
+      </rule>
+    </rules>
   </widget>
   <widget type="label" version="2.0.0">
     <name>EDM Label_11</name>
@@ -525,10 +539,14 @@
         <exp bool_exp="pv0 != 1">
           <expression>false</expression>
         </exp>
-        <exp bool_exp="pv0 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 0">
           <expression>true</expression>
         </exp>
+        <exp bool_exp="">
+          <expression>enabled value</expression>
+        </exp>
         <pv_name>$(EM):AcquisitionState</pv_name>
+        <pv_name>$(EM):MeteringMode</pv_name>
       </rule>
     </rules>
     <border_alarm_sensitive>false</border_alarm_sensitive>
@@ -607,6 +625,7 @@
     </rules>
     <tooltip>$(actions)</tooltip>
     <border_alarm_sensitive>false</border_alarm_sensitive>
+    <confirm_message></confirm_message>
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>Text Update_15</name>
@@ -1088,7 +1107,7 @@ else
     <name>lblMetering</name>
     <text>Metering</text>
     <x>323</x>
-    <y>289</y>
+    <y>295</y>
     <width>95</width>
     <height>16</height>
     <vertical_alignment>1</vertical_alignment>
@@ -1100,9 +1119,9 @@ else
     <name>sldMeteringMode</name>
     <pv_name>$(EM):MeteringMode</pv_name>
     <label>Reactive/CS_SCAN</label>
-    <x>431</x>
-    <y>284</y>
-    <width>165</width>
+    <x>396</x>
+    <y>290</y>
+    <width>200</width>
     <height>25</height>
     <rules>
       <rule name="EnableWhenStopped" prop_id="enabled" out_exp="true">
@@ -1118,5 +1137,6 @@ else
     <tooltip>Off = Reactive (S-LINK streams, *VNP/*CA)
 On = Proactive (EPICS polls *CV every ScanRate s, *VNM)
 Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads the same.</tooltip>
+    <confirm_message></confirm_message>
   </widget>
 </display>

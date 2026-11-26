@@ -1,43 +1,66 @@
 #intrinsic VAL use HOPR / LOPR... CDG
-# Commissioned graphing range per head (set in iocBoot/iocgentec/head.substitutions).
-# Pushed into CalibratedValue.LOPR/HOPR so CA/PVA clients get them as display limits.
+# Commissioned graphing range per head (set in iocBoot/iocgentec/head.substitutions),
+# expressed in CommissionedEGU (e.g. mJ). UnitConvert rescales it to the live
+# scale unit and pushes it into CalibratedValue/ScaledValue LOPR/HOPR, so CA/PVA
+# clients get display limits in the unit the values are actually in.
 record(ai, "$(device):$(head):GS_LOW") {
   field(DESC, "Graphing Scale low")
   field(VAL, "$(GS_LOW)")
   field(PINI, "YES")
-  field(FLNK, "$(device):$(head):WriteLOPR.PROC")
+  field(FLNK, "$(device):$(head):UnitConvert")
   info(autosaveFields, "VAL")
 }
 record(ai, "$(device):$(head):GS_HIGH") {
   field(DESC, "Graphing Scale high")
   field(VAL, "$(GS_HIGH)")
   field(PINI, "YES")
-  field(FLNK, "$(device):$(head):WriteHOPR.PROC")
+  field(FLNK, "$(device):$(head):UnitConvert")
   info(autosaveFields, "VAL")
 }
-record(ao, "$(device):$(head):WriteLOPR") {
-  field(DESC, "Push GS_LOW to display limit")
-  field(OMSL, "closed_loop")
-  field(DOL,  "$(device):$(head):GS_LOW")
-  field(OUT,  "$(device):$(head):CalibratedValue.LOPR")
-}
-record(ao, "$(device):$(head):WriteHOPR") {
-  field(DESC, "Push GS_HIGH to display limit")
-  field(OMSL, "closed_loop")
-  field(DOL,  "$(device):$(head):GS_HIGH")
-  field(OUT,  "$(device):$(head):CalibratedValue.HOPR")
-}
 
-# Commissioned base SI unit for this head (head.substitutions EGU column):
-#   J = energy head (or power head in energy mode), W = power head.
-# The S-Link *ST status does not report head type, so this is declared.
-# SI prefix (p/n/μ/m/k/M) follows the selected range, see channel.db
-# EguSetter and ScaleConvert. Value/CalibratedValue stay in base unit.
-record(stringin, "$(device):$(head):BaseUnit") {
-  field(DESC, "Commissioned base unit (J/W)")
+# Commissioned scale unit (head.substitutions EGU column), e.g. mJ / uJ / W:
+# the unit of the scale the head is normally run at, and the unit GS_LOW/
+# GS_HIGH are written in. Its last letter is the base unit (J or W); the
+# S-Link *ST status does not report head type, so this is declared.
+record(stringin, "$(device):$(head):CommissionedEGU") {
+  field(DESC, "Commissioned scale unit")
   field(VAL,  "$(EGU=J)")
   field(PINI, "YES")
-  field(FLNK, "$(device):$(head):PushBaseUnit")
+  field(FLNK, "$(device):$(head):UnitConvert")
+}
+# Base unit J/W, derived from CommissionedEGU by UnitConvert (ScaleConvert labels)
+record(stringin, "$(device):$(head):BaseUnit") {
+  field(DESC, "Base unit (J/W)")
+}
+
+# Units follow the hardware: :Scale (read back from *ST) is the source of
+# truth. On every scale readback the S-Link's base-SI reading is rescaled
+# into the live range unit (e.g. 1mJ range -> mJ, 1J range -> J):
+#   Value.ASLO (StreamDevice applies ASLO to %g input) and EGU, then
+#   RangeFraction/CalibratedValue/ScaledValue/measurement in that unit.
+# Before the first readback (Scale = -1) the commissioned unit is used.
+record(aSub, "$(device):$(head):UnitConvert") {
+  field(DESC, "Units follow hardware scale")
+  field(SNAM, "scaleUnits")
+  field(INPA, "$(device):$(head):Scale CP")
+  field(FTA,  "LONG")
+  field(INPB, "$(device):$(head):CommissionedEGU")
+  field(FTB,  "STRING")
+  field(INPC, "$(device):$(head):GS_LOW")
+  field(FTC,  "DOUBLE")
+  field(INPD, "$(device):$(head):GS_HIGH")
+  field(FTD,  "DOUBLE")
+  field(OUTA, "$(device):$(head):Value.ASLO")
+  field(FTVA, "DOUBLE")
+  field(OUTB, "$(device):$(head):Value.EGU")
+  field(FTVB, "STRING")
+  field(OUTC, "$(device):$(head):CalibratedValue.LOPR")
+  field(FTVC, "DOUBLE")
+  field(OUTD, "$(device):$(head):CalibratedValue.HOPR")
+  field(FTVD, "DOUBLE")
+  field(OUTE, "$(device):$(head):BaseUnit PP")
+  field(FTVE, "STRING")
+  field(FLNK, "$(device):$(head):PushUnits")
 }
 # Commissioned measurement intent (head.substitutions MEASUREMENT):
 #   Energy - *EM 1 (pyro head, or power head commissioned for single-shot energy)
@@ -87,14 +110,23 @@ record(longin, "$(device):$(head):ScanRate") {
   field(EGU,  "s")
   field(PINI, "YES")
 }
-record(sseq, "$(device):$(head):PushBaseUnit") {
-  field(DESC, "Push base unit to EGU fields")
+# Fan the live unit out to the rest of the chain (UnitConvert has one link per output)
+record(sseq, "$(device):$(head):PushUnits") {
+  field(DESC, "Push live unit to EGU/limits")
   field(SELM, "All")
-  field(DOL1, "$(device):$(head):BaseUnit")
-  field(LNK1, "$(device):$(head):Value.EGU")
-  field(DOL2, "$(device):$(head):BaseUnit")
-  field(LNK2, "$(device):$(head):CalibratedValue.EGU")
+  field(DOL1, "$(device):$(head):UnitConvert.VALB")
+  field(LNK1, "$(device):$(head):CalibratedValue.EGU")
+  field(DOL2, "$(device):$(head):UnitConvert.VALB")
+  field(LNK2, "$(device):$(head):ScaledValue.EGU")
+  field(DOL3, "$(device):$(head):UnitConvert.VALB")
+  field(LNK3, "$(device):$(head):PollValue.EGU")
+  field(DOL4, "$(device):$(head):UnitConvert.VALA")
+  field(LNK4, "$(device):$(head):PollValue.ASLO")
+  field(DOL5, "$(device):$(head):UnitConvert.VALC")
+  field(LNK5, "$(device):$(head):ScaledValue.LOPR")
+  field(DOL6, "$(device):$(head):UnitConvert.VALD")
+  field(LNK6, "$(device):$(head):ScaledValue.HOPR")
   # Re-label ScaleString (e.g. 3mJ -> 3mW) without waiting for a status poll
-  field(DO3,  "1")
-  field(LNK3, "$(device):$(head):ScaleConvert.PROC")
+  field(DO7,  "1")
+  field(LNK7, "$(device):$(head):ScaleConvert.PROC")
 }
