@@ -103,12 +103,15 @@ record(scalcout, "$(device):$(head):MeteringMode") {
   field(INAA, "$(device):$(head):Metering")
   field(CALC, "AA=='Proactive'")
 }
-# Proactive poll period in seconds: 0 (don't scan), 1 or 10.
-record(longin, "$(device):$(head):ScanRate") {
-  field(DESC, "Proactive poll period")
-  field(VAL,  "$(SCAN_RATE=1)")
-  field(EGU,  "s")
+# Proactive *CV poll period as an EPICS scan menu choice (head.substitutions
+# SCAN_RATE), e.g. "1 second", "10 second", "Passive" (don't scan).
+# Pushed straight into PollValue.SCAN at init and on every write, over a
+# plain DB link (no CP/CA link, so nothing to race at iocInit).
+record(stringin, "$(device):$(head):ScanRate") {
+  field(DESC, "Proactive poll scan")
+  field(VAL,  "$(SCAN_RATE=1 second)")
   field(PINI, "YES")
+  field(FLNK, "$(device):$(head):PollScanSet")
 }
 # Fan the live unit out to the rest of the chain (UnitConvert has one link per output)
 record(sseq, "$(device):$(head):PushUnits") {

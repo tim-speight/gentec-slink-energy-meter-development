@@ -1098,7 +1098,7 @@
       </rule>
     </rules>
     <tooltip>Off = Reactive (S-LINK streams, *VNP/*CA)
-On = Proactive (EPICS polls *CV every ScanRate s, *VNM)
+On = Proactive (EPICS polls *CV at the ScanRate scan, *VNM)
 Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads the same.</tooltip>
     <confirm_message></confirm_message>
   </widget>

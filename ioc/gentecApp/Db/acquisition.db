@@ -62,7 +62,7 @@ record(bo, "$(device):$(head):SendStartAcqPolled")
 }
 
 ################################################################################
-# Proactive metering: EPICS interrogates (*CV) every SCAN_RATE seconds while
+# Proactive metering: EPICS interrogates (*CV) at the SCAN_RATE scan while
 # this head is Started. :Value (I/O Intr) parses the reply, so everything
 # downstream of :Value is identical in both modes.
 #
@@ -71,7 +71,7 @@ record(ai, "$(device):$(head):PollValue")
     field(DESC, "Proactive *CV poll")
     field(DTYP, "stream")
     field(INP,  "@gentecSLink.proto get_value($(channel)) $(port)")
-    # Set at init from head.substitutions SCAN_RATE (PollScanSet)
+    # Set at init from head.substitutions SCAN_RATE (ScanRate -> PollScanSet)
     field(SCAN, "Passive")
     field(SDIS, "$(device):$(head):PollEnable")
     field(DISV, "0")
@@ -87,22 +87,14 @@ record(calc, "$(device):$(head):PollEnable")
     field(CALC, "A&&B")
 }
 
-# SCAN_RATE (s) -> scan menu string: 1 -> 1 second, 10 -> 10 second,
-# anything else (0 = don't scan) -> Passive.
-record(scalcout, "$(device):$(head):PollScan")
-{
-    field(DESC, "SCAN_RATE to scan menu")
-    field(INPA, "$(device):$(head):ScanRate CP")
-    field(CALC, "A=1?'1 second':A=10?'10 second':'Passive'")
-    field(PINI, "YES")
-    field(FLNK, "$(device):$(head):PollScanSet")
-}
-
+# :ScanRate (head.template, a scan menu string such as "1 second") ->
+# PollValue.SCAN. Processed by ScanRate's FLNK at init and on every write.
+# An invalid choice is rejected by the SCAN field and this record alarms.
 record(stringout, "$(device):$(head):PollScanSet")
 {
     field(DESC, "Push scan to PollValue")
     field(OMSL, "closed_loop")
-    field(DOL,  "$(device):$(head):PollScan.SVAL")
+    field(DOL,  "$(device):$(head):ScanRate")
     field(OUT,  "$(device):$(head):PollValue.SCAN")
 }
 

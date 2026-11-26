@@ -77,7 +77,7 @@ The S-LINK reports readings in base SI (J/W). The hardware scale (`:Scale`, read
 | `METERING` | Start sends | Data path | `$(device):Streaming` |
 |---|---|---|---|
 | `Reactive` (default) | `*SS…1`, `*VNP`, `*CA` | S-LINK pushes one line per pulse | 1 while Started (status polls suppressed) |
-| `Proactive` | `*SS…1`, `*VNM`, `*CA` | `:PollValue` sends `*CV` every `SCAN_RATE` s (`1`, `10`; `0` = don't scan); `:Value` parses the reply | 0 (status polls continue) |
+| `Proactive` | `*SS…1`, `*VNM`, `*CA` | `:PollValue` sends `*CV` at the `SCAN_RATE` scan menu choice (`"1 second"`, `"10 second"`; `"Passive"` = don't scan); `:Value` parses the reply | 0 (status polls continue) |
 
 `*VNP`/`*VNM` are global on the S-LINK, so both heads must be commissioned with the same `METERING`.
 

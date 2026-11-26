@@ -10,9 +10,10 @@
 #                    Power  -> energy mode off (*EM 0: power head).
 #   TRIGLEV       - commissioned trigger level in % of full scale (0.0..99.9), re-applied after *RST.
 #   METERING       - Reactive: S-LINK streams (*VNP, *CA), :Value reacts to each pulse.
-#                    Proactive: EPICS interrogates (*VNM, *CV) every SCAN_RATE seconds.
+#                    Proactive: EPICS interrogates (*VNM, *CV) at the SCAN_RATE scan.
 #                    *VNP/*VNM are global on the S-LINK: both rows must use the same mode.
-#   SCAN_RATE      - Proactive poll period in seconds: 0 (don't scan), 1 or 10. Ignored when Reactive.
+#   SCAN_RATE      - Proactive poll period as an EPICS scan menu choice, quoted and spelt exactly:
+#                    "1 second", "10 second", or "Passive" (don't scan). Ignored when Reactive.
 #   GS_LOW/GS_HIGH - graphing range, in the commissioned EGU above. Rescaled to the live range unit
 #                    and pushed to CalibratedValue/ScaledValue LOPR/HOPR.
 # Note: device (DEVICE_NAME, $(PREFIX) via ansible-ioc-deployment), HEAD1 and HEAD2 are passed in from st.cmd.
@@ -20,7 +21,7 @@
 #       row creates inert $(device):NOHeadn:GS_* records whose Write*PR links do not resolve.
 
 file "db/head.template" {
-  pattern {head,       EGU, MEASUREMENT, TRIGLEV, METERING,   SCAN_RATE,  GS_LOW,  GS_HIGH}
-          {"$(HEAD1)", "mJ", "Energy",       2.0, "Reactive",  1,            0.2,      3.5}
-          {"$(HEAD2)", "uJ", "Energy",       2.0, "Proactive", 1,            1.0,      1.5}
+  pattern {head,       EGU, MEASUREMENT, TRIGLEV, METERING,   SCAN_RATE,   GS_LOW,  GS_HIGH}
+          {"$(HEAD1)", "mJ", "Energy",       2.0, "Reactive",  "1 second",    0.2,      3.5}
+          {"$(HEAD2)", "uJ", "Energy",       2.0, "Proactive", "1 second",    1.0,      1.5}
 }
