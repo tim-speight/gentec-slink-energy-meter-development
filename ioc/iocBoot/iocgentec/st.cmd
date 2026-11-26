@@ -14,8 +14,12 @@ gentec_registerRecordDeviceDriver pdbbase
 epicsEnvSet("STREAM_PROTOCOL_PATH", "$(TOP)/protocols")
 epicsEnvSet("PORT","EM")
 epicsEnvSet("DEVICE_NAME","GENTEC-EM")
+# Transport: set exactly ONE of DEVICE_IP (Ethernet, Lantronix xPort) or
+# DEVICE_SERIAL (USB, FT232R). Comment out DEVICE_IP when deploying on USB.
 epicsEnvSet("DEVICE_IP","192.168.202.100")
 epicsEnvSet("DEVICE_PORT","10001")
+# USB: prefer the stable udev name over /dev/ttyUSBn, which can renumber on replug
+#epicsEnvSet("DEVICE_SERIAL","/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_<serial>-if00-port0")
 epicsEnvSet("STS", "-STS")
 epicsEnvSet("TFL", "-TFL")
 
@@ -34,7 +38,22 @@ epicsEnvSet("RANGE_HIHI", "0.96")          # MAJOR
 
 stringiftest("_USB_NEEDED", "$(DEVICE_SERIAL=)", 2)
 stringiftest("_TCP_NEEDED", "$(DEVICE_IP=)", 2)
-drvAsynIPPortConfigure("$(PORT)", "$(DEVICE_IP):$(DEVICE_PORT)")
+
+# Ethernet (xPort serial-to-Ethernet bridge)
+$(IF_TCP_NEEDED) drvAsynIPPortConfigure("$(PORT)", "$(DEVICE_IP):$(DEVICE_PORT)")
+
+# USB (FT232R): 921600 8N1 fixed by the S-LINK PC interface, no flow control.
+# clocal=Y: the FT232R does not drive CTS/DSR/DCD, so ignore modem lines.
+# Terminators are handled in gentecSLink.proto (CR LF), same as Ethernet.
+$(IF_USB_NEEDED) drvAsynSerialPortConfigure("$(PORT)", "$(DEVICE_SERIAL)", 0, 0, 0)
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "baud",    "921600")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "bits",    "8")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "parity",  "none")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "stop",    "1")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "clocal",  "Y")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "crtscts", "N")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "ixon",    "N")
+$(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "ixoff",   "N")
 
 # Expose asyn record for connection information
 dbLoadRecords("db/asynRecord.db","P=$(DEVICE_NAME):,R=asyn,PORT=$(PORT),ADDR=0,OMAX=256,IMAX=256")

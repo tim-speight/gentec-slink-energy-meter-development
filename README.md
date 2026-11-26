@@ -24,9 +24,24 @@ cd ioc/iocBoot/iocgentec
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `DEVICE_IP` / `DEVICE_PORT` | `192.168.202.100` / `10001` | Ethernet transport via the S-LINK's internal Lantronix xPort. Set this **or** `DEVICE_SERIAL`, not both |
+| `DEVICE_SERIAL` | unset | USB transport (FT232R), e.g. `/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_<serial>-if00-port0`. Port fixed at 921600 8N1, no flow control, `clocal=Y`. Comment out `DEVICE_IP` when used |
 | `STATUS_SCAN` | `5 second` | Background poll of `:Status`, suppressed while any channel streams. RBVs are also refreshed after any setter, when streaming stops and on asyn reconnect |
 | `RANGE_HIGH` | `0.9` | MINOR alarm on `:RangeFraction` (reading / range full scale) |
 | `RANGE_HIHI` | `1.0` | MAJOR alarm on `:RangeFraction` (over-metering / saturation) |
+
+`acquisition.db` also takes `ZERO_RUN` (default `5`): consecutive zero readings that latch `:ZeroLock`. Not passed from `st.cmd`.
+
+### Over-metering state (per head)
+`:RangeFraction` alarms only while the reading is high. These PVs latch the event so it can't be missed. Clear a latch by writing `0` to it. Each latch's timestamp is its most recent event.
+
+| PV | Meaning |
+|---|---|
+| `:OverMeter` | MAJOR, latched: a reading reached `RangeFraction.HIHI` (`RANGE_HIHI`) of full scale |
+| `:OverMeterLevel` | Range fraction of the last over-range reading (e.g. `1.40` = 140 % of scale) |
+| `:OverMeterCount` | Over-range pulses since IOC start |
+| `:ZeroLock` | MAJOR, latched: `ZERO_RUN` consecutive readings of exactly 0. Only active in energy mode with Reactive metering, where a line is only sent for a real pulse |
+| `:ZeroRun` | Current run of consecutive zero readings |
 
 `channel.db` also takes `RESET_SETTLE` (default `2`, seconds): the wait after a device reset (`$(device):reset`, `*RST`) before each head re-applies its settings. Not passed from `st.cmd`; set it on the `channel.db` load line if the S-LINK needs longer after `*RST`.
 

@@ -2,7 +2,7 @@
 <display version="2.0.0">
   <name>Energy Meter: $(EM) - Settings</name>
   <width>600</width>
-  <height>380</height>
+  <height>400</height>
   <background_color>
     <color red="240" green="240" blue="240">
     </color>
@@ -423,6 +423,12 @@
             </color>
           </value>
         </exp>
+        <exp bool_exp="pv0 != 1">
+          <value>
+            <color red="50" green="50" blue="50" alpha="178">
+            </color>
+          </value>
+        </exp>
         <pv_name>$(EM):MeteringMode</pv_name>
       </rule>
     </rules>
@@ -672,7 +678,8 @@
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>txtValue</name>
-    <pv_name>$(EM):Value</pv_name>
+    <pv_name>$(EM):ScaledValue</pv_name>
+    <show_units>false</show_units>
     <y>80</y>
     <width>181</width>
     <height>33</height>
@@ -780,12 +787,9 @@
     <border_alarm_sensitive>false</border_alarm_sensitive>
     <confirm_message></confirm_message>
   </widget>
-  <widget type="label" version="2.0.0">
-    <name>Text Update_23</name>
-    <macros>
-      <pv_name></pv_name>
-    </macros>
-    <text>######</text>
+  <widget type="textupdate" version="2.0.0">
+    <name>tupScale</name>
+    <pv_name>$(EM):Scale_RBV</pv_name>
     <x>101</x>
     <y>193</y>
     <width>80</width>
@@ -793,34 +797,15 @@
       <color red="127" green="127" blue="127">
       </color>
     </foreground_color>
-    <transparent>false</transparent>
+    <background_color>
+      <color name="Background" red="255" green="255" blue="255">
+      </color>
+    </background_color>
     <horizontal_alignment>1</horizontal_alignment>
     <vertical_alignment>1</vertical_alignment>
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
-    <scripts>
-      <script file="EmbeddedJs">
-        <text><![CDATA[importPackage(Packages.org.csstudio.opibuilder.scriptUtil); 
-var pv0 = PVUtil.getDouble(pvs[0]);
-
-
-var values = [  "1p","3p","10p","30p","100p","300p",
-                "1n","3n","10n","30n","100n","300n",
-                "1u","3u","10u","30u","100u","300u",
-                "1m","3m","10m","30m","100m","300m",
-                "1","3","10","30","100","300",
-                "1k","3k","10k","30k","100k","300k",
-                "1meg","3meg","10meg","30meg","100meg","300meg"]
-
-
-widget.setPropertyValue("text",values[pv0]);]]></text>
-        <pv_name>$(EM):Scale</pv_name>
-        <pv_name>sim://ramp(0,1,0.1)</pv_name>
-      </script>
-    </scripts>
-    <tooltip>$(pv_name)
-$(pv_value)</tooltip>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -956,6 +941,7 @@ $(pv_value)</tooltip>
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>Text Update_27</name>
+    <pv_name>$(EM):ScaledValue.EGU</pv_name>
     <x>144</x>
     <y>80</y>
     <width>37</width>
@@ -975,29 +961,6 @@ $(pv_value)</tooltip>
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
-    <scripts>
-      <script file="EmbeddedJs">
-        <text><![CDATA[importPackage(Packages.org.csstudio.opibuilder.scriptUtil);
-var pv0 = PVUtil.getDouble(pvs[0]);
-if(pv0>35)
-	widget.setPropertyValue("text","MJ");
-else if(pv0>29)
-	widget.setPropertyValue("text","kJ");
-else if(pv0>23)
-	widget.setPropertyValue("text","J");
-else if(pv0>17)
-	widget.setPropertyValue("text","mJ");
-else if(pv0>11)
-	widget.setPropertyValue("text","µJ");
-else if(pv0>5)
-	widget.setPropertyValue("text","nJ");
-else 
-	widget.setPropertyValue("text","pJ");
-]]></text>
-        <pv_name>$(EM):Scale</pv_name>
-        <pv_name>sim://ramp(0,1,0.1)</pv_name>
-      </script>
-    </scripts>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -1138,5 +1101,159 @@ else
 On = Proactive (EPICS polls *CV every ScanRate s, *VNM)
 Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads the same.</tooltip>
     <confirm_message></confirm_message>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>lblOverMeter</name>
+    <text>Over-metered</text>
+    <x>1</x>
+    <y>362</y>
+    <width>95</width>
+    <height>16</height>
+    <background_color>
+      <color name="Disconn/Invalid" red="67" green="63" blue="61">
+      </color>
+    </background_color>
+    <vertical_alignment>1</vertical_alignment>
+    <wrap_words>false</wrap_words>
+    <actions>
+    </actions>
+    <tooltip>Latched: a reading reached RangeFraction.HIHI of the selected range full scale</tooltip>
+    <border_color>
+      <color name="Black" red="67" green="63" blue="61">
+      </color>
+    </border_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>ledOverMeter</name>
+    <pv_name>$(EM):OverMeter</pv_name>
+    <x>101</x>
+    <y>360</y>
+    <off_color>
+      <color name="Off" red="60" green="100" blue="60">
+      </color>
+    </off_color>
+    <on_color>
+      <color name="Major" red="255" green="0" blue="0">
+      </color>
+    </on_color>
+    <foreground_color>
+      <color red="192" green="192" blue="192">
+      </color>
+    </foreground_color>
+    <actions>
+    </actions>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>tupOverMeterLevel</name>
+    <pv_name>$(EM):OverMeterLevel</pv_name>
+    <x>127</x>
+    <y>360</y>
+    <width>70</width>
+    <foreground_color>
+      <color red="127" green="127" blue="127">
+      </color>
+    </foreground_color>
+    <background_color>
+      <color red="255" green="255" blue="255">
+      </color>
+    </background_color>
+    <horizontal_alignment>1</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+    <wrap_words>false</wrap_words>
+    <actions>
+    </actions>
+    <tooltip>Range fraction of the last over-range reading (1.40 = 140 % of full scale)</tooltip>
+    <border_color>
+      <color red="0" green="128" blue="255">
+      </color>
+    </border_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>tupOverMeterCount</name>
+    <pv_name>$(EM):OverMeterCount</pv_name>
+    <x>204</x>
+    <y>360</y>
+    <width>80</width>
+    <foreground_color>
+      <color red="127" green="127" blue="127">
+      </color>
+    </foreground_color>
+    <background_color>
+      <color red="255" green="255" blue="255">
+      </color>
+    </background_color>
+    <horizontal_alignment>1</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+    <wrap_words>false</wrap_words>
+    <actions>
+    </actions>
+    <tooltip>Over-range pulses since IOC start</tooltip>
+    <border_color>
+      <color red="0" green="128" blue="255">
+      </color>
+    </border_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>lblZeroLock</name>
+    <text>Stuck at zero</text>
+    <x>323</x>
+    <y>362</y>
+    <width>95</width>
+    <height>16</height>
+    <background_color>
+      <color name="Disconn/Invalid" red="67" green="63" blue="61">
+      </color>
+    </background_color>
+    <vertical_alignment>1</vertical_alignment>
+    <wrap_words>false</wrap_words>
+    <actions>
+    </actions>
+    <tooltip>Latched: ZERO_RUN consecutive zero readings (energy mode, Reactive metering only)</tooltip>
+    <border_color>
+      <color name="Black" red="67" green="63" blue="61">
+      </color>
+    </border_color>
+  </widget>
+  <widget type="led" version="2.0.0">
+    <name>ledZeroLock</name>
+    <pv_name>$(EM):ZeroLock</pv_name>
+    <x>425</x>
+    <y>360</y>
+    <off_color>
+      <color name="Off" red="60" green="100" blue="60">
+      </color>
+    </off_color>
+    <on_color>
+      <color name="Major" red="255" green="0" blue="0">
+      </color>
+    </on_color>
+    <foreground_color>
+      <color red="192" green="192" blue="192">
+      </color>
+    </foreground_color>
+    <actions>
+    </actions>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>btnClearOverMeter</name>
+    <actions execute_as_one="true">
+      <action type="write_pv">
+        <description>Clear over-metered</description>
+        <pv_name>$(EM):OverMeter</pv_name>
+        <value>0</value>
+      </action>
+      <action type="write_pv">
+        <description>Clear stuck at zero</description>
+        <pv_name>$(EM):ZeroLock</pv_name>
+        <value>0</value>
+      </action>
+    </actions>
+    <text>Clear</text>
+    <x>468</x>
+    <y>357</y>
+    <width>80</width>
+    <height>25</height>
+    <tooltip>$(actions)</tooltip>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
   </widget>
 </display>

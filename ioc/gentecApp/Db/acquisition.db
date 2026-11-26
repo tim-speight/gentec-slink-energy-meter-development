@@ -160,7 +160,90 @@ record(calc, "$(device):$(head):RangeFraction") {
     field(HIHI, "$(RANGE_HIHI=1.0)")
     field(HSV,  "MINOR")
     field(HHSV, "MAJOR")
+    field(FLNK, "$(device):$(head):OverMeterCheck")
+}
+
+################################################################################
+# Over-metering state, per head. RangeFraction's HIHI alarm is transient (it
+# clears on the next pulse); these latch so the event is not missed.
+# Per-pulse chain: Value -> RangeFraction -> OverMeterCheck -> ZeroRun
+#                  -> ZeroCheck -> CalibratedValue -> ScaledValue -> measurement
+# Operator clears a latch by writing 0 to :OverMeter / :ZeroLock. Each latch's
+# timestamp is the most recent event; archive them for per-head history.
+#
+# 1) Reading at/over full scale (RangeFraction >= its HIHI, RANGE_HIHI).
+#    Re-latches on every over-range pulse, so clearing while still
+#    over-metered sets it again on the next pulse.
+record(calcout, "$(device):$(head):OverMeterCheck") {
+    field(DESC, "Reading >= range full scale")
+    field(INPA, "$(device):$(head):RangeFraction")
+    field(INPB, "$(device):$(head):RangeFraction.HIHI")
+    field(CALC, "A>=B")
+    field(OOPT, "When Non-zero")
+    field(OUT,  "$(device):$(head):OverMeterEvent.PROC PP")
+    field(FLNK, "$(device):$(head):ZeroRun")
+}
+
+record(seq, "$(device):$(head):OverMeterEvent") {
+    field(DESC, "Latch over-metering event")
+    field(SELM, "All")
+    field(DO1,  "1")
+    field(LNK1, "$(device):$(head):OverMeter PP")
+    field(DOL2, "$(device):$(head):RangeFraction")
+    field(LNK2, "$(device):$(head):OverMeterLevel PP")
+    field(DO3,  "1")
+    field(LNK3, "$(device):$(head):OverMeterCount.PROC PP")
+}
+
+record(bo, "$(device):$(head):OverMeter") {
+    field(DESC, "Over-metered (latched)")
+    field(ZNAM, "OK")
+    field(ONAM, "Over-metered")
+    field(OSV,  "MAJOR")
+}
+
+record(ai, "$(device):$(head):OverMeterLevel") {
+    field(DESC, "Range fraction at last event")
+    field(PREC, "3")
+}
+
+record(calc, "$(device):$(head):OverMeterCount") {
+    field(DESC, "Over-range pulses since boot")
+    field(INPA, "$(device):$(head):OverMeterCount")
+    field(CALC, "A+1")
+}
+
+# 2) Zero lock-up: after a large shot on too low a scale the reading has
+#    been seen to drop to 0 and stay there. Counts consecutive exactly-zero
+#    readings; latches at ZERO_RUN (default 5 pulses = 0.5 s at 10 Hz).
+#    Only in energy mode with Reactive metering, where a line is sent only
+#    for a real pulse, so a 0 reading is never "no light" (in power mode or
+#    Proactive *CV polling, 0 is a legitimate dark reading).
+record(calc, "$(device):$(head):ZeroRun") {
+    field(DESC, "Consecutive zero readings")
+    field(INPA, "$(device):$(head):Value")
+    field(INPB, "$(device):$(head):ZeroRun")
+    field(CALC, "A=0?B+1:0")
+    field(FLNK, "$(device):$(head):ZeroCheck")
+}
+
+record(calcout, "$(device):$(head):ZeroCheck") {
+    field(DESC, "Zero run in energy/Reactive")
+    field(INPA, "$(device):$(head):ZeroRun")
+    field(INPB, "$(device):$(head):EnergyMode")
+    field(INPC, "$(device):$(head):MeteringMode")
+    field(INPD, "$(ZERO_RUN=5)")
+    field(CALC, "B&&!C&&A>=D")
+    field(OOPT, "When Non-zero")
+    field(OUT,  "$(device):$(head):ZeroLock PP")
     field(FLNK, "$(device):$(head):CalibratedValue")
+}
+
+record(bo, "$(device):$(head):ZeroLock") {
+    field(DESC, "Reading stuck at 0 (latched)")
+    field(ZNAM, "OK")
+    field(ONAM, "Stuck at zero")
+    field(OSV,  "MAJOR")
 }
 
 record(ai, "$(device):$(head):MultiplierFactor") {
@@ -182,6 +265,8 @@ record(calc, "$(device):$(head):CalibratedValue") {
     field(INPB,"$(device):$(head):MultiplierFactor")
     field(INPC, "$(device):$(head):OffsetFactor")
     field(EGU,  "$(egu=J)")
+    # Same display precision as Value/ScaledValue (calc default PREC is 0)
+    field(PREC, "4")
     field(CALC, "A * B + C")
     field(FLNK, "$(device):$(head):ScaledValue")
 }

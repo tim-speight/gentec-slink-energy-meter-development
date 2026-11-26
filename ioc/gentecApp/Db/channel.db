@@ -49,39 +49,56 @@ record(longin, "$(device):$(head):Wavelength"){
 }
 
 ################################################################################
-# Channel scale 
+# Channel scale
 #
-
-record(longin, "$(device):$(head):Scale") {
+# Status readback chain (FLNK, one pass per *ST reply):
+#   Status -> Wavelength -> Scale -> ScaleConvert -> Scale_RBV -> TrigLev
+#          -> Attenuator -> ExtTrig -> Anticipation -> EnergyMode
+# Every link is needed: TrigLev converts RVAL to VAL only when processed,
+# and each RBV posts its monitor when processed.
+#
+# Raw Gentec scale index (0-41), the hardware source of truth for units.
+# -1 until the first successful *ST readback (e.g. device unreachable at
+# iocInit); ScaleConvert then shows INVALID.
+record(longin, "$(device):$(head):Scale")
+{
     field(DESC, "Raw scale index from device")
-    # -1 = no *ST readback yet; UnitConvert then uses the commissioned EGU
     field(VAL,  "-1")
     field(FLNK, "$(device):$(head):ScaleConvert")
 }
 
-record(aSub, "$(device):$(head):ScaleConvert") {
-    field(DESC, "Convert index to scale string")
+#
+# Scale index -> scale string (energyIntToStr, scale_mapper.c), e.g.
+#   0 -> 1pJ, 17 -> 300uJ, 24 -> 1J, 41 -> 300MJ
+#
+record(aSub, "$(device):$(head):ScaleConvert")
+{
+    field(DESC, "Convert scale index to scale string")
     field(INPA, "$(device):$(head):Scale")
     field(FTA,  "LONG")
     field(INPB, "$(device):$(head):BaseUnit")
     field(FTB,  "STRING")
     field(FTVA, "STRING")
-    field(NEVA, 1)
+    field(NEVA, "1")
     field(SNAM, "energyIntToStr")
-    field(OUTA, "$(device):$(head):ScaleString PP")
+    field(OUTA, "$(device):$(head):Scale_RBV PP")
 }
-record(stringin, "$(device):$(head):ScaleString") {
-    # RBV for SetScale (both use the scale string, e.g. 10nJ)
-    alias("$(device):$(head):Scale_RBV")
-    field(DESC, "Current Scale (readable)")
-    field(INP, "$(device):$(head):ScaleConvert.VALA ")
+
+#
+# Operator-facing scale string, RBV for SetScale (same format, e.g. 10nJ).
+# ScaleString kept as an alias for existing clients and archived PVs.
+# FLNK continues the status readback chain to TrigLev.
+#
+record(stringin, "$(device):$(head):Scale_RBV")
+{
+    alias("$(device):$(head):ScaleString")
+    field(DESC, "Current scale")
+    field(INP,  "$(device):$(head):ScaleConvert.VALA")
     field(FLNK, "$(device):$(head):TrigLev")
-
 }
 
-# Live-range EGU for Value/CalibratedValue/ScaledValue is set by
-# head.template UnitConvert/PushUnits (replaces EguSetter, which appended
-# the prefix to the commissioned EGU and produced e.g. "μmJ").
+# Live-range EGU for Value/CalibratedValue/ScaledValue is set on every
+# Scale readback by head.template UnitConvert/PushUnits.
 
 ################################################################################
 # Channel trigger level 
