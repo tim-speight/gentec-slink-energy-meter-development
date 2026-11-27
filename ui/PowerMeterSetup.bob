@@ -304,7 +304,7 @@
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>Text Update_4</name>
-    <pv_name>$(EM):Wavelength</pv_name>
+    <pv_name>$(EM):Wavelength_RBV</pv_name>
     <x>101</x>
     <y>255</y>
     <width>80</width>
@@ -609,7 +609,7 @@
     <actions>
       <action type="write_pv">
         <description>WritePV</description>
-        <pv_name>$(EM):StartAcquisition.PROC</pv_name>
+        <pv_name>$(EM):StartAcquisition</pv_name>
         <value>1</value>
       </action>
     </actions>
@@ -679,7 +679,6 @@
   <widget type="textupdate" version="2.0.0">
     <name>txtValue</name>
     <pv_name>$(EM):ScaledValue</pv_name>
-    <show_units>false</show_units>
     <y>80</y>
     <width>181</width>
     <height>33</height>
@@ -691,6 +690,7 @@
       <color name="Background" red="255" green="255" blue="255">
       </color>
     </background_color>
+    <show_units>false</show_units>
     <horizontal_alignment>1</horizontal_alignment>
     <vertical_alignment>1</vertical_alignment>
     <wrap_words>false</wrap_words>
@@ -763,7 +763,7 @@
     <actions>
       <action type="write_pv">
         <description>WritePV</description>
-        <pv_name>$(EM):StopAcquisition.PROC</pv_name>
+        <pv_name>$(EM):StopAcquisition</pv_name>
         <value>1</value>
       </action>
     </actions>
@@ -961,6 +961,7 @@
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -1128,10 +1129,6 @@ Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads t
     <pv_name>$(EM):OverMeter</pv_name>
     <x>101</x>
     <y>360</y>
-    <off_color>
-      <color name="Off" red="60" green="100" blue="60">
-      </color>
-    </off_color>
     <on_color>
       <color name="Major" red="255" green="0" blue="0">
       </color>
@@ -1163,6 +1160,7 @@ Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads t
     <actions>
     </actions>
     <tooltip>Range fraction of the last over-range reading (1.40 = 140 % of full scale)</tooltip>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -1188,6 +1186,7 @@ Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads t
     <actions>
     </actions>
     <tooltip>Over-range pulses since IOC start</tooltip>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
@@ -1219,10 +1218,6 @@ Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads t
     <pv_name>$(EM):ZeroLock</pv_name>
     <x>425</x>
     <y>360</y>
-    <off_color>
-      <color name="Off" red="60" green="100" blue="60">
-      </color>
-    </off_color>
     <on_color>
       <color name="Major" red="255" green="0" blue="0">
       </color>

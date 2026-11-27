@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <display version="2.0.0">
-  <name>Energy Meter: $(EM)</name>
+  <name>$(EM)</name>
   <width>640</width>
   <height>200</height>
   <background_color>
@@ -13,8 +13,8 @@
   <grid_step_y>6</grid_step_y>
   <widget type="label" version="2.0.0">
     <name>Label</name>
-    <text>Energy Meter: $(EM)</text>
-    <width>213</width>
+    <text>$(EM)</text>
+    <width>60</width>
     <height>25</height>
     <font>
       <font name="Header 1" family="Liberation Sans" style="BOLD" size="22.0">
@@ -103,6 +103,7 @@
     <wrap_words>false</wrap_words>
     <actions>
     </actions>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
     <border_color>
       <color red="0" green="128" blue="255">
       </color>
