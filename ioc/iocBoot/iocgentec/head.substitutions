@@ -24,6 +24,6 @@
 
 file "db/head.template" {
   pattern {head,       EGU, MEASUREMENT, TRIGLEV, METERING,   SCAN_RATE,   GS_LOW,  GS_HIGH}
-          {"$(HEAD1)", "mJ", "Energy",       2.0, "Reactive",  "1 second",    0.2,      3.5}
-          {"$(HEAD2)", "uJ", "Energy",       2.0, "Proactive", "1 second",    1.0,      1.5}
+          {"$(HEAD1)", "uJ", "Energy",       2.0, "Reactive",  "1 second",    0.2,      3.5}
+          {"$(HEAD2)", "J",  "Energy",       2.0, "Proactive", "1 second",    1.0,      1.5}
 }

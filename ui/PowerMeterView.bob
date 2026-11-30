@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <display version="2.0.0">
   <name>$(EM)</name>
+  <macros>
+    <!-- Default: realtime CalibratedValue (live range unit). PowerMeterSetup
+         View passes VALUE=ScaledValue (commissioned DAQ unit). -->
+    <VALUE>CalibratedValue</VALUE>
+  </macros>
   <width>640</width>
   <height>200</height>
   <background_color>
@@ -82,9 +87,9 @@
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>Value</name>
-    <pv_name>$(EM):CalibratedValue</pv_name>
+    <pv_name>$(EM):$(VALUE)</pv_name>
     <y>35</y>
-    <width>613</width>
+    <width>470</width>
     <height>139</height>
     <font>
       <font family="Segoe UI" style="REGULAR" size="47.524752475247524">
@@ -98,7 +103,40 @@
       <color name="Background" red="255" green="255" blue="255">
       </color>
     </background_color>
-    <horizontal_alignment>1</horizontal_alignment>
+    <show_units>false</show_units>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+    <wrap_words>false</wrap_words>
+    <actions>
+    </actions>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
+    <border_color>
+      <color red="0" green="128" blue="255">
+      </color>
+    </border_color>
+  </widget>
+  <!-- Unit from the .EGU field (monitored), not CA connect-time metadata,
+       which goes stale when UnitConvert/PushUnits change EGU at runtime -->
+  <widget type="textupdate" version="2.0.0">
+    <name>Units</name>
+    <pv_name>$(EM):$(VALUE).EGU</pv_name>
+    <x>470</x>
+    <y>35</y>
+    <width>143</width>
+    <height>139</height>
+    <font>
+      <font family="Segoe UI" style="REGULAR" size="47.524752475247524">
+      </font>
+    </font>
+    <foreground_color>
+      <color red="127" green="127" blue="127">
+      </color>
+    </foreground_color>
+    <background_color>
+      <color name="Background" red="255" green="255" blue="255">
+      </color>
+    </background_color>
+    <horizontal_alignment>0</horizontal_alignment>
     <vertical_alignment>1</vertical_alignment>
     <wrap_words>false</wrap_words>
     <actions>

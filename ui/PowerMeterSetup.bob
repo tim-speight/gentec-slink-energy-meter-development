@@ -882,7 +882,10 @@
     <actions execute_as_one="true">
       <action type="open_display">
         <description>Open Display</description>
-        <file>PowerMeterView.opi</file>
+        <file>PowerMeterView.bob</file>
+        <macros>
+          <VALUE>ScaledValue</VALUE>
+        </macros>
         <target>window</target>
       </action>
     </actions>
