@@ -17,6 +17,7 @@ DB += acquisition.db
 DB += rms.db
 DB += heartbeat.db
 DB += trafficLight.db
+DB += headPresence.db
 
 DB_INSTALLS += $(ASYN)/db/asynRecord.db
 DB_INSTALLS += $(IOCSTATS)/db/iocAdminSoft.db

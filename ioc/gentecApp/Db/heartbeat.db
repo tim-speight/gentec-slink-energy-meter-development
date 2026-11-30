@@ -1,8 +1,11 @@
 # Heartbeat database
+# Toggles 0/1 every second while the IOC runs. $(TFL-PREFIX)_HB is the MPS PLC
+# name for it; the PLC detects a stopped IOC from the toggle.
+# substitutions: device, TFL-PREFIX
 record(calc, "$(device):HEARTBEAT") {
   field(SCAN, "1 second")
   field(VAL, "1")
   field(CALC, "!a")
   field(INPA, "$(device):HEARTBEAT")
 }
-
+alias("$(device):HEARTBEAT", "$(TFL-PREFIX)_HB")

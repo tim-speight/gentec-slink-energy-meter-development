@@ -83,5 +83,21 @@ The S-LINK reports readings in base SI (J/W). The hardware scale (`:Scale`, read
 
 `*VNP`/`*VNM` are global on the S-LINK, so both heads must be commissioned with the same `METERING`.
 
+### Overall status (trafficLight.db, headPresence.db)
+`$(DEVICE_NAME)$(TFL):OverallStatus`, evaluated every second:
+
+| Value | State | Condition |
+|---|---|---|
+| 0 | `Disconnected` | `$(DEVICE_NAME):asyn.CNCT` not connected (TCP/IP down, or manual asyn Disconnect) |
+| 2 | `ControllerDown` (MAJOR) | Connected, but a loaded head's `:Detached` = 1 |
+| 1 | `Connected` | Healthy |
+
+- `:Detached` (per loaded head) = 1 when the last `*NA` read failed or timed out (`:Name` INVALID) or the reply was empty. It is 1 at startup until the first good read. `:NamePoll` re-reads `:Name` at `STATUS_SCAN` while no channel streams. During Reactive streaming the last result is held.
+- `NOHeadn` positions are ignored: st.cmd sets `HEADn_DETACHED` to `0`.
+- MPS PLC names: `$(DEVICE_NAME)$(TFL)_OK` (bi, 1 only when `Connected`, MAJOR when 0) and `$(DEVICE_NAME)$(TFL)_HB` (alias of `$(DEVICE_NAME):HEARTBEAT`, toggles 0/1 at 1 Hz).
+
+### DataAcquisition alias (head.substitutions `ALIAS`)
+For each loaded head, `$(ALIAS):CalibratedValue` and `$(ALIAS):ScaledValue` alias `$(DEVICE_NAME):$(head):CalibratedValue` / `:ScaledValue`. Example: `FAC-EAR-D-EMH-1:CalibratedValue`. st.cmd loads `head.substitutions` after `acquisition.db` (alias targets must exist) and passes `HEADn_SKIP` (`""` loaded, `#` for `NOHeadn`). If `HEADn_SKIP` is not passed, no alias is created.
+
 ### Readback aliases
 `Wavelength_RBV`, `Scale_RBV` (scale string, e.g. `10nJ`), `TrigLev_RBV`, `Attenuator_RBV`, `ExtTrig_RBV`, `Anticipation_RBV`, `EnergyMode_RBV` alias the existing readback records; the original names are unchanged.

@@ -18,12 +18,18 @@
 #                    "1 second", "10 second", or "Passive" (don't scan). Ignored when Reactive.
 #   GS_LOW/GS_HIGH - graphing range, in the commissioned EGU above. Rescaled to the live range unit
 #                    for CalibratedValue LOPR/HOPR; used as-is for ScaledValue LOPR/HOPR.
-# Note: device (DEVICE_NAME, $(PREFIX) via ansible-ioc-deployment), HEAD1 and HEAD2 are passed in from st.cmd.
+#   ALIAS          - DataAcquisition name for the head. Creates the aliases
+#                    $(ALIAS):CalibratedValue and $(ALIAS):ScaledValue for
+#                    $(device):$(head):CalibratedValue / :ScaledValue. Must be unique on the network.
+#   SKIP           - leave as "$(HEADn_SKIP=#)": st.cmd passes "" when the head is loaded and "#"
+#                    for NOHeadn, so no alias is made for an unloaded position.
+# Note: device (DEVICE_NAME, $(PREFIX) via ansible-ioc-deployment), HEAD1, HEAD2, HEAD1_SKIP and HEAD2_SKIP
+#       are passed in from st.cmd, which loads this file after acquisition.db (alias targets).
 #       One row per detector port on SLINK-1 / SLINK-2. Rows are always loaded; with HEADn=NOHeadn the
 #       row creates inert $(device):NOHeadn:GS_* records whose Write*PR links do not resolve.
 
 file "db/head.template" {
-  pattern {head,       EGU, MEASUREMENT, TRIGLEV, METERING,   SCAN_RATE,   GS_LOW,  GS_HIGH}
-          {"$(HEAD1)", "mJ", "Energy",       2.0, "Reactive",  "1 second",    0.0,    0.003}
-          {"$(HEAD2)", "J",  "Energy",       2.0, "Proactive", "1 second",    1.0,      1.5}
+  pattern {head,       ALIAS,                   SKIP,              EGU, MEASUREMENT, TRIGLEV, METERING,   SCAN_RATE,   GS_LOW,  GS_HIGH}
+          {"$(HEAD1)", "FAC-EAR-D-EMH-1", "$(HEAD1_SKIP=#)", "mJ", "Energy",       2.0, "Reactive",  "1 second",    0.0,    0.003}
+          {"$(HEAD2)", "FAC-EAR-D-EMH-2", "$(HEAD2_SKIP=#)", "J",  "Energy",       2.0, "Proactive", "1 second",    1.0,      1.5}
 }

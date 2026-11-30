@@ -1,0 +1,33 @@
+################################################################################
+# Head presence, one per loaded head (HEADn=Headn in st.cmd).
+#
+# A loaded head must answer *NA with its detector name ($(device):$(head):Name,
+# channel.db). Detached = 1 when the last read failed or timed out (Name
+# INVALID) or the reply was empty: the head has been detached from this port.
+# trafficLight.db turns any Detached head into OverallStatus ControllerDown.
+# Before the first *NA reply Name is UDF/INVALID, so Detached starts at 1.
+#
+# Name is otherwise only read at PINI and on RefreshRBV (reconnect / streaming
+# stop), so NamePoll re-reads it at STATUS_SCAN while the port is quiet.
+# *NA cannot be sent while any channel streams (it would corrupt the stream,
+# see slink.db), so during Reactive streaming the last result is held.
+#
+# substitutions: device, head, STATUS_SCAN (default "5 second")
+#
+record(calcout, "$(device):$(head):NamePoll") {
+    field(DESC, "Re-read *NA when port quiet")
+    field(SCAN, "$(STATUS_SCAN=5 second)")
+    field(INPA, "$(device):Streaming")
+    field(CALC, "A")
+    field(OOPT, "When Zero")
+    field(OUT,  "$(device):$(head):Name.PROC PP")
+}
+
+record(scalcout, "$(device):$(head):Detached") {
+    field(DESC, "Head detached from port")
+    field(INPA, "$(device):$(head):Name.SEVR CP")
+    field(INAA, "$(device):$(head):Name CP")
+    field(CALC, "(A>=3)||(LEN(AA)<1)")
+    field(HIGH, "1")
+    field(HSV,  "MAJOR")
+}

@@ -1,4 +1,11 @@
 #intrinsic VAL use HOPR / LOPR... CDG
+# DataAcquisition name for the head (head.substitutions ALIAS), e.g.
+# FE-204-NSO-P4-D-EMH-1:CalibratedValue. Targets are in acquisition.db, so this
+# file must be loaded after it (st.cmd). SKIP is "" for a loaded head and "#"
+# for NOHeadn (or when not passed), which comments the aliases out.
+$(SKIP=#)alias("$(device):$(head):CalibratedValue", "$(ALIAS):CalibratedValue")
+$(SKIP=#)alias("$(device):$(head):ScaledValue",     "$(ALIAS):ScaledValue")
+
 # Commissioned graphing range per head (set in iocBoot/iocgentec/head.substitutions),
 # expressed in CommissionedEGU (e.g. mJ). UnitConvert rescales it to the live
 # scale unit and pushes it into CalibratedValue LOPR/HOPR, so CA/PVA clients

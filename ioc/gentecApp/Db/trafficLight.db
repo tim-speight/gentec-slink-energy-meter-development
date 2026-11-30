@@ -1,14 +1,58 @@
+################################################################################
+# Overall metering-system status (traffic light), one per S-LINK.
+#
+# OverallStatus, highest priority first:
+#   0 Disconnected   - asyn port not connected ($(device):asyn.CNCT, read via
+#                      $(device):ConnectionState). Covers TCP/IP to the xPort,
+#                      and follows a manual asyn.CNCT Disconnect/Connect.
+#   2 ControllerDown - connected, but a loaded head (HEADn=Headn in st.cmd)
+#                      has no detector name: head detached from its port
+#                      ($(device):$(head):Detached, headPresence.db).
+#                      NOHeadn positions are ignored.
+#   1 Connected      - healthy.
+# Values 0/1 keep their original meaning for existing clients.
+#
+# $(TFL-PREFIX)_OK is the MPS PLC control-loop flag: 1 only when Connected.
+# ($(TFL-PREFIX)_HB, the IOC heartbeat for the PLC, is in heartbeat.db.)
+#
+# Macros:
+#   device, TFL-PREFIX  as before
+#   HEAD1_DETACHED      $(device):Head1:Detached when Head1 is loaded, else 0
+#   HEAD2_DETACHED      $(device):Head2:Detached when Head2 is loaded, else 0
+#                       Default 0, so existing st.cmd load lines still work.
+#
 record(mbbi, "$(TFL-PREFIX):OverallStatus") {
     field(DESC, "Gentec TFLStatus")
     field(ZRST, "Disconnected")
     field(ZRVL, "0")
     field(ONST, "Connected")
     field(ONVL, "1")
+    field(TWST, "ControllerDown")
+    field(TWVL, "2")
+    field(TWSV, "MAJOR")
+    field(FLNK, "$(TFL-PREFIX):OkCalc")
 }
 
+# ConnectionState PP is kept: it is also what processes ConnectionState for
+# channel.db RefreshOnConnect (CP).
 record(calcout, "$(TFL-PREFIX):StatusCalc"){
-    field(SCAN, "1 second") 
-    field(CALC, "((A == 0) ? 0 : 1)")
+    field(SCAN, "1 second")
     field(INPA, "$(device):ConnectionState PP")
+    field(INPB, "$(HEAD1_DETACHED=0)")
+    field(INPC, "$(HEAD2_DETACHED=0)")
+    field(CALC, "(A==0)?0:((B||C)?2:1)")
     field(OUT, "$(TFL-PREFIX):OverallStatus PP")
+}
+
+record(calcout, "$(TFL-PREFIX):OkCalc") {
+    field(DESC, "1 only when Connected")
+    field(INPA, "$(TFL-PREFIX):OverallStatus NPP")
+    field(CALC, "A==1")
+    field(OUT,  "$(TFL-PREFIX)_OK PP")
+}
+record(bi, "$(TFL-PREFIX)_OK") {
+    field(DESC, "Metering system OK (MPS)")
+    field(ZNAM, "NotOK")
+    field(ONAM, "OK")
+    field(ZSV,  "MAJOR")
 }

@@ -58,26 +58,38 @@ $(IF_USB_NEEDED) asynSetOption("$(PORT)", 0, "ixoff",   "N")
 # Expose asyn record for connection information
 dbLoadRecords("db/asynRecord.db","P=$(DEVICE_NAME):,R=asyn,PORT=$(PORT),ADDR=0,OMAX=256,IMAX=256")
 
-# Commissioned graphing range, one row per head (edit values in head.substitutions)
-dbLoadTemplate("$(TOP)/iocBoot/iocgentec/head.substitutions", "device=$(DEVICE_NAME),HEAD1=$(HEAD1),HEAD2=$(HEAD2)")
-
 # Conditionally Load the heads for SLINK-2
+# HEADn_DETACHED feeds the overall status (trafficLight.db): a loaded head's
+# Detached record, or 0 so a NOHeadn position is ignored.
 stringiftest("_HEAD1_NEEDED", "$(HEAD1)", 5, "Head1")
+epicsEnvSet("HEAD1_DETACHED", "0")
+$(IF_HEAD1_NEEDED) epicsEnvSet("HEAD1_DETACHED", "$(DEVICE_NAME):$(HEAD1):Detached")
 $(IF_HEAD1_NEEDED) dbLoadRecords("db/channel.db", "device=$(DEVICE_NAME),head=$(HEAD1),channel=1,port=$(PORT), head_name=$(HEAD1_NAME),STATUS_SCAN='$(STATUS_SCAN)'")
 $(IF_HEAD1_NEEDED) dbLoadRecords("db/acquisition.db", "device=$(DEVICE_NAME),head=$(HEAD1),channel=1,port=$(PORT),RANGE_HIGH=$(RANGE_HIGH),RANGE_HIHI=$(RANGE_HIHI)")
 $(IF_HEAD1_NEEDED) dbLoadRecords("db/rms.db", "device=$(DEVICE_NAME),head=$(HEAD1)")
+$(IF_HEAD1_NEEDED) dbLoadRecords("db/headPresence.db", "device=$(DEVICE_NAME),head=$(HEAD1),STATUS_SCAN='$(STATUS_SCAN)'")
 
 stringiftest("_HEAD2_NEEDED", "$(HEAD2)", 5, "Head2")
+epicsEnvSet("HEAD2_DETACHED", "0")
+$(IF_HEAD2_NEEDED) epicsEnvSet("HEAD2_DETACHED", "$(DEVICE_NAME):$(HEAD2):Detached")
 $(IF_HEAD2_NEEDED) dbLoadRecords("db/channel.db", "device=$(DEVICE_NAME),head=$(HEAD2),channel=2,port=$(PORT), head_name=$(HEAD2_NAME),STATUS_SCAN='$(STATUS_SCAN)'")
 $(IF_HEAD2_NEEDED) dbLoadRecords("db/acquisition.db", "device=$(DEVICE_NAME),head=$(HEAD2),channel=2,port=$(PORT),RANGE_HIGH=$(RANGE_HIGH),RANGE_HIHI=$(RANGE_HIHI)")
 $(IF_HEAD2_NEEDED) dbLoadRecords("db/rms.db", "device=$(DEVICE_NAME),head=$(HEAD2)")
+$(IF_HEAD2_NEEDED) dbLoadRecords("db/headPresence.db", "device=$(DEVICE_NAME),head=$(HEAD2),STATUS_SCAN='$(STATUS_SCAN)'")
+
+# Commissioned graphing range and DataAcquisition ALIAS, one row per head (edit values in head.substitutions).
+# Loaded after acquisition.db: the ALIAS targets (CalibratedValue/ScaledValue) must already exist.
+# HEADn_SKIP comments out the aliases of a NOHeadn row.
+dbLoadTemplate("$(TOP)/iocBoot/iocgentec/head.substitutions", "device=$(DEVICE_NAME),HEAD1=$(HEAD1),HEAD2=$(HEAD2),HEAD1_SKIP=$(IF_HEAD1_NEEDED),HEAD2_SKIP=$(IF_HEAD2_NEEDED)")
 
 dbLoadRecords("db/slink.db", "device=$(DEVICE_NAME),port=$(PORT)")
 
 #Connection state and monitoring
 dbLoadRecords("db/iocAdminSoft.db", "IOC=$(DEVICE_NAME)$(STS)")
-dbLoadRecords("db/trafficLight.db", "device=$(DEVICE_NAME), TFL-PREFIX=$(DEVICE_NAME)$(TFL), TFL=$(TFL)")
-dbLoadRecords("db/heartbeat.db", "device=$(DEVICE_NAME)")
+# OverallStatus: Disconnected (asyn.CNCT) / Connected / ControllerDown (loaded head detached).
+# $(DEVICE_NAME)$(TFL)_OK (1 = Connected) and _HB (heartbeat alias) are the MPS PLC names.
+dbLoadRecords("db/trafficLight.db", "device=$(DEVICE_NAME), TFL-PREFIX=$(DEVICE_NAME)$(TFL), TFL=$(TFL), HEAD1_DETACHED=$(HEAD1_DETACHED), HEAD2_DETACHED=$(HEAD2_DETACHED)")
+dbLoadRecords("db/heartbeat.db", "device=$(DEVICE_NAME), TFL-PREFIX=$(DEVICE_NAME)$(TFL)")
 
 #autosave
 set_savefile_path("$(TOP)/autoSaveRestore")
