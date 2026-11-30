@@ -11,10 +11,25 @@
   </actions>
   <grid_step_x>6</grid_step_x>
   <grid_step_y>6</grid_step_y>
+  <widget type="rectangle" version="2.0.0">
+    <name>Rectangle</name>
+    <x>300</x>
+    <y>41</y>
+    <width>275</width>
+    <height>50</height>
+    <line_color>
+      <color name="Header_Background" red="77" green="77" blue="77">
+      </color>
+    </line_color>
+    <background_color>
+      <color name="Transparent" red="255" green="255" blue="255" alpha="0">
+      </color>
+    </background_color>
+  </widget>
   <widget type="label" version="2.0.0">
     <name>EDM Label</name>
     <text>Energy Meter: $(EM) - Settings</text>
-    <y>18</y>
+    <y>7</y>
     <width>607</width>
     <height>33</height>
     <font>
@@ -417,7 +432,7 @@
     </actions>
     <rules>
       <rule name="Enabler" prop_id="line_color" out_exp="false">
-        <exp bool_exp="pv0 == 1">
+        <exp bool_exp="pv0 == 1 &amp;&amp; pv1 == 1">
           <value>
             <color name="MAJOR" red="255" green="0" blue="0">
             </color>
@@ -429,7 +444,14 @@
             </color>
           </value>
         </exp>
+        <exp bool_exp="pv1 == 0">
+          <value>
+            <color red="50" green="50" blue="50" alpha="178">
+            </color>
+          </value>
+        </exp>
         <pv_name>$(EM):MeteringMode</pv_name>
+        <pv_name>$(EM):ExtTrig</pv_name>
       </rule>
     </rules>
   </widget>
@@ -945,10 +967,9 @@
   <widget type="textupdate" version="2.0.0">
     <name>Text Update_27</name>
     <pv_name>$(EM):ScaledValue.EGU</pv_name>
-    <x>510</x>
-    <y>48</y>
-    <width>37</width>
-    <height>33</height>
+    <x>548</x>
+    <y>18</y>
+    <width>23</width>
     <foreground_color>
       <color red="127" green="127" blue="127">
       </color>
@@ -1256,9 +1277,47 @@ Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads t
   </widget>
   <widget type="label" version="2.0.0">
     <name>lblScaling</name>
-    <text>Scaled value for DataACQ</text>
-    <x>324</x>
-    <y>54</y>
+    <text>Scaled value -DataACQ</text>
+    <x>372</x>
+    <y>18</y>
     <width>168</width>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>tupGraphHigh</name>
+    <pv_name>$(EM):CalibratedValue.HOPR</pv_name>
+    <x>480</x>
+    <y>51</y>
+    <width>50</width>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>tupGraphLow</name>
+    <pv_name>$(EM):CalibratedValue.LOPR</pv_name>
+    <x>362</x>
+    <y>51</y>
+    <width>50</width>
+    <border_alarm_sensitive>false</border_alarm_sensitive>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>lblGraphRange</name>
+    <text>Graph:</text>
+    <x>306</x>
+    <y>51</y>
+    <width>48</width>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_1</name>
+    <text>^ Low</text>
+    <x>370</x>
+    <y>71</y>
+    <width>46</width>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_2</name>
+    <text>^ High</text>
+    <x>492</x>
+    <y>71</y>
+    <width>50</width>
+    <wrap_words>false</wrap_words>
   </widget>
 </display>
