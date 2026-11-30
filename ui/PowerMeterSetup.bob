@@ -38,7 +38,7 @@
     <name>EDM Label_5</name>
     <text>Attenuator</text>
     <x>323</x>
-    <y>80</y>
+    <y>101</y>
     <width>95</width>
     <height>16</height>
     <background_color>
@@ -196,7 +196,7 @@
     <name>LED</name>
     <pv_name>$(EM):Attenuator</pv_name>
     <x>425</x>
-    <y>78</y>
+    <y>99</y>
     <off_color>
       <color red="128" green="128" blue="175">
       </color>
@@ -216,7 +216,7 @@
     <name>EDM Label_7</name>
     <text>Anticipation</text>
     <x>323</x>
-    <y>107</y>
+    <y>128</y>
     <width>95</width>
     <height>16</height>
     <background_color>
@@ -236,7 +236,7 @@
     <name>LED_1</name>
     <pv_name>$(EM):Anticipation</pv_name>
     <x>425</x>
-    <y>105</y>
+    <y>126</y>
     <off_color>
       <color red="128" green="128" blue="175">
       </color>
@@ -380,7 +380,7 @@
     <name>EDM Label_10</name>
     <text>Ext Trigger</text>
     <x>323</x>
-    <y>134</y>
+    <y>155</y>
     <width>95</width>
     <height>16</height>
     <background_color>
@@ -400,7 +400,7 @@
     <name>LED_2</name>
     <pv_name>$(EM):ExtTrig</pv_name>
     <x>425</x>
-    <y>132</y>
+    <y>153</y>
     <off_color>
       <color red="128" green="128" blue="175">
       </color>
@@ -437,7 +437,7 @@
     <name>EDM Label_11</name>
     <text>Energy Mode</text>
     <x>323</x>
-    <y>162</y>
+    <y>183</y>
     <width>95</width>
     <height>16</height>
     <background_color>
@@ -457,7 +457,7 @@
     <name>LED_3</name>
     <pv_name>$(EM):EnergyMode</pv_name>
     <x>425</x>
-    <y>160</y>
+    <y>181</y>
     <off_color>
       <color red="128" green="128" blue="175">
       </color>
@@ -477,7 +477,7 @@
     <name>Combo_1</name>
     <pv_name>$(EM):SetAttenuator</pv_name>
     <x>468</x>
-    <y>75</y>
+    <y>96</y>
     <width>80</width>
     <height>27</height>
     <background_color>
@@ -504,7 +504,7 @@
     <name>Combo_3</name>
     <pv_name>$(EM):SetAnticipation</pv_name>
     <x>468</x>
-    <y>102</y>
+    <y>123</y>
     <width>80</width>
     <height>27</height>
     <background_color>
@@ -531,7 +531,7 @@
     <name>Combo_2</name>
     <pv_name>$(EM):SetExtTrig</pv_name>
     <x>468</x>
-    <y>129</y>
+    <y>150</y>
     <width>80</width>
     <height>27</height>
     <background_color>
@@ -562,7 +562,7 @@
     <name>Combo</name>
     <pv_name>$(EM):SetEnergyMode</pv_name>
     <x>468</x>
-    <y>157</y>
+    <y>178</y>
     <width>80</width>
     <height>27</height>
     <background_color>
@@ -679,7 +679,8 @@
   <widget type="textupdate" version="2.0.0">
     <name>txtValue</name>
     <pv_name>$(EM):ScaledValue</pv_name>
-    <y>80</y>
+    <x>9</x>
+    <y>81</y>
     <width>181</width>
     <height>33</height>
     <foreground_color>
@@ -690,7 +691,6 @@
       <color name="Background" red="255" green="255" blue="255">
       </color>
     </background_color>
-    <show_units>false</show_units>
     <horizontal_alignment>1</horizontal_alignment>
     <vertical_alignment>1</vertical_alignment>
     <wrap_words>false</wrap_words>
@@ -945,8 +945,8 @@
   <widget type="textupdate" version="2.0.0">
     <name>Text Update_27</name>
     <pv_name>$(EM):ScaledValue.EGU</pv_name>
-    <x>144</x>
-    <y>80</y>
+    <x>510</x>
+    <y>48</y>
     <width>37</width>
     <height>33</height>
     <foreground_color>
@@ -1253,5 +1253,12 @@ Takes effect on next Start. *VNP/*VNM are global on the S-LINK: set both heads t
     <height>25</height>
     <tooltip>$(actions)</tooltip>
     <border_alarm_sensitive>false</border_alarm_sensitive>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>lblScaling</name>
+    <text>Scaled value for DataACQ</text>
+    <x>324</x>
+    <y>54</y>
+    <width>168</width>
   </widget>
 </display>
