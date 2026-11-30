@@ -114,6 +114,8 @@ long energyStrToInt(aSubRecord *precord)
  *   VALC (DOUBLE) GS_LOW  in live unit (display LOPR)
  *   VALD (DOUBLE) GS_HIGH in live unit (display HOPR)
  *   VALE (STRING) base unit "J"/"W" (:BaseUnit)
+ *   VALF (DOUBLE) live unit -> commissioned unit factor (:ScaledValue)
+ *   VALG (STRING) commissioned EGU, e.g. "mJ" (:ScaledValue.EGU, fixed)
  */
 long scaleUnits(aSubRecord *precord)
 {
@@ -149,6 +151,11 @@ long scaleUnits(aSubRecord *precord)
     *(double *) precord->valc = gsLow  * pow(10.0, 3 * (commDecade - liveDecade));
     *(double *) precord->vald = gsHigh * pow(10.0, 3 * (commDecade - liveDecade));
     snprintf((char *) precord->vale, LABEL_SIZE, "%s", base);
+    /* DAQ destination metric: ScaledValue stays in the commissioned unit
+     * whatever range the head is on */
+    *(double *) precord->valf = pow(10.0, 3 * (liveDecade - commDecade));
+    snprintf((char *) precord->valg, EGU_SIZE, "%s%s",
+             eguPrefixes[commDecade], base);
     return 0;
 }
 

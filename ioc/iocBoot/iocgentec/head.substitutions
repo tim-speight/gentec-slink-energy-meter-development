@@ -2,9 +2,11 @@
 # Commissioned per head:
 #   EGU            - commissioned scale unit: the unit of the range the head is normally run at, e.g. mJ, uJ, W
 #                    (prefix p/n/u/m/k/M optional, last letter J or W is the base unit). Case-sensitive.
-#                    Commissioning intent only: the hardware scale (:Scale, *ST readback) is the source of
-#                    truth, and Value/CalibratedValue/ScaledValue are rescaled to the live range unit on
-#                    every scale change (head.template UnitConvert).
+#                    The hardware scale (:Scale, *ST readback) is the source of truth for the realtime
+#                    display: Value/CalibratedValue are rescaled to the live range unit on every scale
+#                    change (head.template UnitConvert).
+#                    ScaledValue is the DataAcquisition destination metric: always in this EGU (PREC 4),
+#                    whatever range the head is on. Use mJ or J so DAQ gets a consistent unit.
 #   MEASUREMENT    - commissioned intent for the head, re-applied after a device reset (*RST). Case-sensitive:
 #                    Energy -> energy mode on (*EM 1: pyro head, or power head commissioned for single-shot energy),
 #                    Power  -> energy mode off (*EM 0: power head).
@@ -15,7 +17,7 @@
 #   SCAN_RATE      - Proactive poll period as an EPICS scan menu choice, quoted and spelt exactly:
 #                    "1 second", "10 second", or "Passive" (don't scan). Ignored when Reactive.
 #   GS_LOW/GS_HIGH - graphing range, in the commissioned EGU above. Rescaled to the live range unit
-#                    and pushed to CalibratedValue/ScaledValue LOPR/HOPR.
+#                    for CalibratedValue LOPR/HOPR; used as-is for ScaledValue LOPR/HOPR.
 # Note: device (DEVICE_NAME, $(PREFIX) via ansible-ioc-deployment), HEAD1 and HEAD2 are passed in from st.cmd.
 #       One row per detector port on SLINK-1 / SLINK-2. Rows are always loaded; with HEADn=NOHeadn the
 #       row creates inert $(device):NOHeadn:GS_* records whose Write*PR links do not resolve.

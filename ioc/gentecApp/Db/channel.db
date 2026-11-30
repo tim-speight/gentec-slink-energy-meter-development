@@ -97,8 +97,8 @@ record(stringin, "$(device):$(head):Scale_RBV")
     field(FLNK, "$(device):$(head):TrigLev")
 }
 
-# Live-range EGU for Value/CalibratedValue/ScaledValue is set on every
-# Scale readback by head.template UnitConvert/PushUnits.
+# Live-range EGU for Value/CalibratedValue is set on every Scale readback by
+# head.template UnitConvert/PushUnits. ScaledValue stays in CommissionedEGU.
 
 ################################################################################
 # Channel trigger level 

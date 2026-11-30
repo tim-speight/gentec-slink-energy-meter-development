@@ -1,8 +1,9 @@
 #intrinsic VAL use HOPR / LOPR... CDG
 # Commissioned graphing range per head (set in iocBoot/iocgentec/head.substitutions),
 # expressed in CommissionedEGU (e.g. mJ). UnitConvert rescales it to the live
-# scale unit and pushes it into CalibratedValue/ScaledValue LOPR/HOPR, so CA/PVA
-# clients get display limits in the unit the values are actually in.
+# scale unit and pushes it into CalibratedValue LOPR/HOPR, so CA/PVA clients
+# get display limits in the unit the values are actually in. ScaledValue is
+# fixed in CommissionedEGU, so its LOPR/HOPR are GS_LOW/GS_HIGH as written.
 record(ai, "$(device):$(head):GS_LOW") {
   field(DESC, "Graphing Scale low")
   field(VAL, "$(GS_LOW)")
@@ -37,7 +38,8 @@ record(stringin, "$(device):$(head):BaseUnit") {
 # truth. On every scale readback the S-Link's base-SI reading is rescaled
 # into the live range unit (e.g. 1mJ range -> mJ, 1J range -> J):
 #   Value.ASLO (StreamDevice applies ASLO to %g input) and EGU, then
-#   RangeFraction/CalibratedValue/ScaledValue/measurement in that unit.
+#   RangeFraction/CalibratedValue/measurement in that unit.
+# ScaledValue is the exception: always in CommissionedEGU (VALF/VALG).
 # Before the first readback (Scale = -1) the commissioned unit is used.
 record(aSub, "$(device):$(head):UnitConvert") {
   field(DESC, "Units follow hardware scale")
@@ -60,6 +62,9 @@ record(aSub, "$(device):$(head):UnitConvert") {
   field(FTVD, "DOUBLE")
   field(OUTE, "$(device):$(head):BaseUnit PP")
   field(FTVE, "STRING")
+  # Commissioned-unit factor/EGU for ScaledValue (read by ScaledValue/PushUnits)
+  field(FTVF, "DOUBLE")
+  field(FTVG, "STRING")
   field(FLNK, "$(device):$(head):PushUnits")
 }
 # Commissioned measurement intent (head.substitutions MEASUREMENT):
@@ -119,15 +124,17 @@ record(sseq, "$(device):$(head):PushUnits") {
   field(SELM, "All")
   field(DOL1, "$(device):$(head):UnitConvert.VALB")
   field(LNK1, "$(device):$(head):CalibratedValue.EGU")
-  field(DOL2, "$(device):$(head):UnitConvert.VALB")
+  # ScaledValue is the DAQ destination metric: fixed commissioned EGU and
+  # GS_LOW/GS_HIGH limits as written in head.substitutions
+  field(DOL2, "$(device):$(head):UnitConvert.VALG")
   field(LNK2, "$(device):$(head):ScaledValue.EGU")
   field(DOL3, "$(device):$(head):UnitConvert.VALB")
   field(LNK3, "$(device):$(head):PollValue.EGU")
   field(DOL4, "$(device):$(head):UnitConvert.VALA")
   field(LNK4, "$(device):$(head):PollValue.ASLO")
-  field(DOL5, "$(device):$(head):UnitConvert.VALC")
+  field(DOL5, "$(device):$(head):GS_LOW")
   field(LNK5, "$(device):$(head):ScaledValue.LOPR")
-  field(DOL6, "$(device):$(head):UnitConvert.VALD")
+  field(DOL6, "$(device):$(head):GS_HIGH")
   field(LNK6, "$(device):$(head):ScaledValue.HOPR")
   # Re-label ScaleString (e.g. 3mJ -> 3mW) without waiting for a status poll
   field(DO7,  "1")

@@ -266,11 +266,13 @@ record(calc, "$(device):$(head):CalibratedValue") {
 record(calc, "$(device):$(head):ScaledValue") {
     # Processed only via FLNK from CalibratedValue: one sample in, one
     # sample to :measurement/:statistics.
-    # CalibratedValue is already in the live range unit (UnitConvert), so
-    # this is a pass-through kept for existing clients. EGU/limits are
-    # pushed by head.template PushUnits.
+    # DAQ destination metric: fixed in the commissioned EGU (head.substitutions
+    # EGU), not the live range unit. CalibratedValue (live unit) times the
+    # live -> commissioned factor from UnitConvert. EGU/limits are pushed by
+    # head.template PushUnits.
+    field(INPA, "$(device):$(head):UnitConvert.VALF")
     field(INPB, "$(device):$(head):CalibratedValue MS")
-    field(CALC, "B")
+    field(CALC, "A*B")
     field(PREC, "4")
     field(FLNK, "$(device):$(head):measurement")
 }
